@@ -757,10 +757,9 @@
   if (queryServer) {
     localStorage.setItem('splendor_backend_url', queryServer);
   }
-  const BACKEND_URL = queryServer || DEFAULT_BACKEND;
+  const BACKEND_URL = queryServer || localStorage.getItem('splendor_backend_url') || DEFAULT_BACKEND;
 
-  const socket = io(BACKEND_URL, {
-    transports: ['websocket', 'polling']
+  const socket = io(BACKEND_URL);
   });
 
   // Indikator status koneksi ke PC Server
