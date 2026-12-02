@@ -684,10 +684,25 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 22%;
       z-index: 1;
       pointer-events: none;
       filter: contrast(1.08) saturate(1.12);
     }
+
+    .card-tint-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: 0.34;
+    }
+    .tint-white { background: linear-gradient(180deg, rgba(226,232,240,0.2), rgba(30,41,59,0.75)); }
+    .tint-blue  { background: linear-gradient(180deg, rgba(59,130,246,0.25), rgba(15,23,42,0.85)); }
+    .tint-green { background: linear-gradient(180deg, rgba(16,185,129,0.25), rgba(5,46,22,0.85)); }
+    .tint-red   { background: linear-gradient(180deg, rgba(239,68,68,0.25), rgba(69,10,10,0.85)); }
+    .tint-black { background: linear-gradient(180deg, rgba(71,85,105,0.25), rgba(9,9,11,0.88)); }
 
     .card-costs {
       display: flex; flex-direction: column; gap: 2px;
@@ -1195,7 +1210,7 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://myspace-returns-altered-sought.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const BACKEND_URL = "https://PLACEHOLDER.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
 
@@ -1479,16 +1494,55 @@
     `;
   }
 
+  // ================= LOCAL RENAISSANCE ART GALLERY =================
+  function fallbackScenicSVG(tier, bonus) {
+    const palettes = {
+      white: ['#334155', '#94a3b8', '#f8fafc'],
+      blue:  ['#0f172a', '#1d4ed8', '#93c5fd'],
+      green: ['#052e16', '#047857', '#6ee7b7'],
+      red:   ['#450a0a', '#b91c1c', '#fca5a5'],
+      black: ['#09090b', '#3f3f46', '#d4d4d8']
+    };
+    const [dark, mid, light] = palettes[bonus] || palettes.white;
+    const motif = tier === 1
+      ? `<polygon points="0,120 28,68 58,120" fill="${dark}"/><polygon points="35,120 68,54 100,120" fill="${mid}"/><polygon points="48,96 56,82 64,96" fill="${light}" opacity="0.85"/>`
+      : tier === 2
+        ? `<path d="M0,96 Q50,86 100,96 L100,120 L0,120 Z" fill="${dark}"/><polygon points="24,84 76,84 66,96 34,96" fill="${mid}"/><polygon points="50,36 50,80 28,80" fill="${light}" opacity="0.9"/><polygon points="53,42 74,80 53,80" fill="${light}" opacity="0.7"/>`
+        : `<rect x="16" y="54" width="68" height="66" fill="${dark}"/><path d="M24,54 Q50,24 76,54 Z" fill="${mid}"/><circle cx="50" cy="34" r="5" fill="#fde047"/><rect x="30" y="72" width="12" height="22" rx="6" fill="${light}" opacity="0.65"/><rect x="58" y="72" width="12" height="22" rx="6" fill="${light}" opacity="0.65"/>`;
+
+    return `
+      <svg class="card-art-bg" viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="fb_${tier}_${bonus}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${mid}"/>
+            <stop offset="100%" stop-color="${dark}"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="120" fill="url(#fb_${tier}_${bonus})"/>
+        <circle cx="72" cy="32" r="14" fill="${light}" opacity="0.22"/>
+        ${motif}
+      </svg>
+    `;
+  }
+
   function cardIllustrationSVG(card) {
     const numId = parseInt((card.id || '1').replace(/\D/g, ''), 10) || 1;
-    const variant = numId % 2;
-    const imgPath = `assets/cards/t${card.tier}_${card.bonus}_${variant}.webp`;
-    return `<img src="${imgPath}" alt="" class="card-art-bg" />`;
+    const idx = numId % 5;
+    const key = `t${card.tier}_${idx}`;
+    const backupSrc = `assets/cards/t${card.tier}_1.jpg`;
+    return `
+      ${fallbackScenicSVG(card.tier, card.bonus)}
+      <img src="assets/cards/${key}.jpg" alt="" class="card-art-bg"
+           onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${backupSrc}';}else{this.remove();}" />
+      <div class="card-tint-overlay tint-${card.bonus}"></div>
+    `;
   }
 
   function nobleIllustrationSVG(noble) {
-    const imgPath = `assets/cards/${noble.id}.webp`;
-    return `<img src="${imgPath}" alt="" class="card-art-bg" />`;
+    return `
+      ${fallbackScenicSVG(3, 'white')}
+      <img src="assets/cards/${noble.id}.jpg" alt="" class="card-art-bg" onerror="this.remove()" />
+    `;
   }
 
   document.querySelectorAll('.avatar-opt').forEach(el => {

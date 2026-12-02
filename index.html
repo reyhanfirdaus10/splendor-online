@@ -1210,7 +1210,7 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://ide-ron-perspective-baker.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const BACKEND_URL = "https://PLACEHOLDER.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
 
@@ -1494,79 +1494,7 @@
     `;
   }
 
-  // ================= OFFICIAL WIKIMEDIA API GALLERY + LOCAL + FALLBACK =================
-  const WIKI_TITLES = {
-    t1_0: "File:Lucas van Valckenborch - Mountainous Landscape with Mining and Smelting.jpg",
-    t1_1: "File:Jan Brueghel the Elder - Mountain Landscape with Travelers.jpg",
-    t1_2: "File:Roelant Savery - Rocky Landscape with a Waterfall.jpg",
-    t1_3: "File:Joos de Momper - Mountainous Landscape with a River Valley.jpg",
-    t1_4: "File:Pieter Bruegel the Elder - The Gloomy Day - Google Art Project.jpg",
-
-    t2_0: "File:Claude Lorrain - Seaport at Sunset - Google Art Project.jpg",
-    t2_1: "File:Claude Lorrain - The Embarkation of the Queen of Sheba.jpg",
-    t2_2: "File:Hendrick Cornelisz. Vroom - Dutch Ships in a Fresh Breeze.jpg",
-    t2_3: "File:Pieter Bruegel the Elder - The Harvesters - Google Art Project.jpg",
-    t2_4: "File:Quentin Massys - The Moneylender and his Wife - WGA14231.jpg",
-
-    t3_0: "File:Canaletto - The Piazza San Marco in Venice.jpg",
-    t3_1: "File:Giovanni Paolo Pannini - Interior of St. Peter's, Rome.jpg",
-    t3_2: "File:Paolo Veronese - The Wedding at Cana - Louvre.jpg",
-    t3_3: "File:Hendrick van Steenwijk the Younger - Gothic Church Interior.jpg",
-    t3_4: "File:Lucas van Valckenborch - View of Antwerp with the Frozen Scheldt.jpg",
-
-    n1:  "File:Isabel la Católica-2.jpg",
-    n2:  "File:Titian - Portrait of Charles V Seated - WGA22964.jpg",
-    n3:  "File:Emperor Suleyman.jpg",
-    n4:  "File:Catherine de Médicis 1580.jpg",
-    n5:  "File:Workshop of Hans Holbein the Younger - Portrait of Henry VIII - Google Art Project.jpg",
-    n6:  "File:Mary, Queen of Scots after Nicholas Hilliard.jpg",
-    n7:  "File:Portrait of Niccolò Machiavelli by Santi di Tito.jpg",
-    n8:  "File:Jean Clouet - Portrait of Francis I of France - WGA05049.jpg",
-    n9:  "File:Anne of Brittany portrait.jpg",
-    n10: "File:François Clouet - Portrait of Elisabeth of Austria, Queen of France.jpg"
-  };
-
-  let resolvedWikiUrls = {};
-  try {
-    resolvedWikiUrls = JSON.parse(localStorage.getItem('splendor_wiki_art_cache_v2') || '{}');
-  } catch (e) {}
-
-  async function resolveWikimediaGallery() {
-    const keys = Object.keys(WIKI_TITLES);
-    const missingKeys = keys.filter(k => !resolvedWikiUrls[k]);
-    if (missingKeys.length === 0) return;
-
-    const titlesParam = missingKeys.map(k => WIKI_TITLES[k]).join('|');
-    const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(titlesParam)}&prop=imageinfo&iiprop=url&iiurlwidth=320&format=json&origin=*`;
-
-    try {
-      const resp = await fetch(apiUrl);
-      const data = await resp.json();
-      const pages = data?.query?.pages || {};
-      const normMap = {};
-      (data?.query?.normalized || []).forEach(n => { normMap[n.to] = n.from; });
-
-      Object.values(pages).forEach(page => {
-        const thumbUrl = page?.imageinfo?.[0]?.thumburl || page?.imageinfo?.[0]?.url;
-        if (!thumbUrl) return;
-        const origTitle = normMap[page.title] || page.title;
-        for (const [key, titleVal] of Object.entries(WIKI_TITLES)) {
-          if (titleVal === origTitle || titleVal === page.title) {
-            resolvedWikiUrls[key] = thumbUrl;
-          }
-        }
-      });
-
-      localStorage.setItem('splendor_wiki_art_cache_v2', JSON.stringify(resolvedWikiUrls));
-      if (currentRoom && currentRoom.status === 'playing') {
-        renderGame(currentRoom);
-      }
-    } catch (err) {
-      console.warn('Gagal memuat galeri Wikimedia API, menggunakan ilustrasi lokal/vektor:', err);
-    }
-  }
-  resolveWikimediaGallery();
-
+  // ================= LOCAL RENAISSANCE ART GALLERY =================
   function fallbackScenicSVG(tier, bonus) {
     const palettes = {
       white: ['#334155', '#94a3b8', '#f8fafc'],
@@ -1599,33 +1527,21 @@
 
   function cardIllustrationSVG(card) {
     const numId = parseInt((card.id || '1').replace(/\D/g, ''), 10) || 1;
-    const variant = numId % 2;
-    const localPath = `assets/cards/t${card.tier}_${card.bonus}_${variant}.webp`;
-    const wikiKey = `t${card.tier}_${numId % 5}`;
-    const wikiUrl = resolvedWikiUrls[wikiKey] || '';
-
-    const imgTag = wikiUrl
-      ? `<img src="${localPath}" alt="" class="card-art-bg" onerror="if(this.dataset.triedWiki){this.remove();}else{this.dataset.triedWiki='1';this.src='${wikiUrl}';}" />`
-      : `<img src="${localPath}" alt="" class="card-art-bg" onerror="this.remove()" />`;
-
+    const idx = numId % 5;
+    const key = `t${card.tier}_${idx}`;
+    const backupSrc = `assets/cards/t${card.tier}_1.jpg`;
     return `
       ${fallbackScenicSVG(card.tier, card.bonus)}
-      ${imgTag}
+      <img src="assets/cards/${key}.jpg" alt="" class="card-art-bg"
+           onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${backupSrc}';}else{this.remove();}" />
       <div class="card-tint-overlay tint-${card.bonus}"></div>
     `;
   }
 
   function nobleIllustrationSVG(noble) {
-    const localPath = `assets/cards/${noble.id}.webp`;
-    const wikiUrl = resolvedWikiUrls[noble.id] || '';
-
-    const imgTag = wikiUrl
-      ? `<img src="${localPath}" alt="" class="card-art-bg" onerror="if(this.dataset.triedWiki){this.remove();}else{this.dataset.triedWiki='1';this.src='${wikiUrl}';}" />`
-      : `<img src="${localPath}" alt="" class="card-art-bg" onerror="this.remove()" />`;
-
     return `
       ${fallbackScenicSVG(3, 'white')}
-      ${imgTag}
+      <img src="assets/cards/${noble.id}.jpg" alt="" class="card-art-bg" onerror="this.remove()" />
     `;
   }
 
