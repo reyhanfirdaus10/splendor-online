@@ -30,6 +30,85 @@
       flex-direction: column;
     }
 
+    /* ================= WATERMARK "made by rey" ================= */
+    .rey-watermark {
+      position: fixed;
+      bottom: 184px;
+      left: 18px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      color: rgba(255, 224, 158, 0.72);
+      background: rgba(10, 7, 5, 0.55);
+      border: 1px solid rgba(229, 184, 105, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    /* ================= LIVE ACTION TICKER ================= */
+    .action-ticker-box {
+      position: fixed;
+      top: 90px;
+      left: 16px;
+      max-width: 310px;
+      background: rgba(14, 10, 7, 0.82);
+      border: 1px solid rgba(229, 184, 105, 0.35);
+      border-left: 3px solid var(--gold-bright);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.74rem;
+      color: var(--text-main);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      z-index: 40;
+    }
+    .ticker-label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 2px;
+      font-weight: 800;
+    }
+
+    /* ================= WITTY GAME ALERT BANNER ================= */
+    .witty-alert-stack {
+      position: fixed;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 95;
+      pointer-events: none;
+    }
+    .witty-toast {
+      background: linear-gradient(135deg, rgba(28, 19, 13, 0.96), rgba(14, 9, 6, 0.98));
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85), 0 0 16px rgba(229, 184, 105, 0.35);
+      animation: wittySlideIn 3.8s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+      white-space: nowrap;
+    }
+    @keyframes wittySlideIn {
+      0%   { opacity: 0; transform: translateY(-16px) scale(0.92); }
+      12%  { opacity: 1; transform: translateY(0) scale(1.03); }
+      20%  { transform: translateY(0) scale(1); }
+      82%  { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-14px); }
+    }
+
     /* ================= LOBBY & PARTY SCREEN ================= */
     #lobby-screen {
       flex: 1;
@@ -93,7 +172,7 @@
     .status-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .status-dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
-    .form-group { margin-bottom: 16px; }
+    .form-group { margin-bottom: 14px; }
     .form-group label {
       display: block;
       font-size: 0.78rem;
@@ -181,7 +260,7 @@
 
     .top-hud {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 14px;
+      padding: 7px 14px;
       background: rgba(12, 8, 6, 0.96);
       border-bottom: 1px solid var(--border-gold);
       z-index: 30;
@@ -193,85 +272,135 @@
       35% { transform: scale(1.08); text-shadow: 0 0 16px #fde047; color: #fde047; }
       100% { transform: scale(1); text-shadow: 0 0 6px rgba(74, 222, 128, 0.4); }
     }
-    .turn-flash-anim {
-      animation: turnFlash 0.8s ease;
+    .turn-flash-anim { animation: turnFlash 0.8s ease; }
+
+    .timer-pill {
+      font-family: monospace;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(229, 184, 105, 0.14);
+      color: var(--gold-bright);
+    }
+    .timer-pill.urgent {
+      border-color: #ef4444;
+      background: rgba(220, 38, 38, 0.3);
+      color: #fca5a5;
+      animation: urgentBlink 0.7s infinite alternate;
+    }
+    @keyframes urgentBlink {
+      from { transform: scale(1); }
+      to   { transform: scale(1.08); }
     }
 
-    /* ================= OPPONENTS TACTILE TABLEAU (MATCHING PLAYER UI) ================= */
-    .opponents-strip { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+    /* ================= OPPONENTS TACTILE TABLEAU ================= */
+    .opponents-strip { display: flex; gap: 14px; flex-wrap: wrap; align-items: stretch; }
     .opp-card {
-      display: flex; align-items: center; gap: 9px;
-      padding: 5px 10px; border-radius: 11px;
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
-      font-size: 0.78rem; transition: 0.2s;
+      display: flex; align-items: center; gap: 12px;
+      padding: 7px 13px; border-radius: 13px;
+      background: rgba(255,255,255,0.045); border: 1.5px solid rgba(255,255,255,0.14);
+      font-size: 0.82rem; transition: 0.2s;
     }
     .opp-card.active-turn {
       border-color: var(--gold-bright);
-      box-shadow: 0 0 14px rgba(229, 184, 105, 0.35);
-      background: rgba(229, 184, 105, 0.12);
+      box-shadow: 0 0 18px rgba(229, 184, 105, 0.42);
+      background: rgba(229, 184, 105, 0.14);
     }
     .opp-card.offline, .opp-card.surrendered { opacity: 0.42; }
 
+    .opp-nobles-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+    .opp-noble-tile {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1.5px solid var(--gold);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 2px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+    .noble-pts-badge {
+      background: rgba(12, 8, 5, 0.92);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      font-family: Georgia, serif;
+      font-weight: 900;
+      border-radius: 5px;
+      line-height: 1;
+      z-index: 3;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
+    }
+
     .opp-tableau {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       align-items: flex-end;
     }
     .opp-col {
-      width: 22px;
+      width: 30px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
     }
     .opp-card-stack {
-      width: 20px;
+      width: 28px;
       position: relative;
     }
     .opp-mini-card {
-      width: 20px;
-      height: 26px;
-      border-radius: 4px;
-      border: 1px solid rgba(255,255,255,0.75);
+      width: 28px;
+      height: 36px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255,255,255,0.8);
       position: absolute;
       left: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.85);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.9);
     }
     .opp-empty-card {
-      width: 20px;
-      height: 26px;
-      border-radius: 4px;
-      border: 1px dashed rgba(255,255,255,0.16);
-      background: rgba(0,0,0,0.22);
+      width: 28px;
+      height: 36px;
+      border-radius: 5px;
+      border: 1px dashed rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.28);
     }
 
     .opp-coin-wrap {
-      width: 20px;
-      height: 20px;
+      width: 28px;
+      height: 28px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .opp-empty-coin {
-      width: 17px;
-      height: 17px;
+      width: 23px;
+      height: 23px;
       border-radius: 50%;
-      border: 1px dashed rgba(255,255,255,0.15);
+      border: 1px dashed rgba(255,255,255,0.18);
     }
     .opp-coin-disc {
-      width: 19px;
-      height: 19px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      border: 1.5px dashed rgba(255,255,255,0.75);
-      box-shadow: 0 2px 0 #120b08, 0 3px 5px rgba(0,0,0,0.8);
+      border: 2px dashed rgba(255,255,255,0.8);
+      box-shadow: 0 2px 0 #120b08, 0 4px 6px rgba(0,0,0,0.85);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.64rem;
+      font-size: 0.78rem;
       font-weight: 900;
       position: relative;
     }
@@ -318,28 +447,28 @@
 
     .tabletop-surface {
       display: flex;
-      gap: 20px;
+      gap: 22px;
       align-items: center;
-      padding: 14px 24px;
+      padding: 16px 26px;
       border-radius: 24px;
       border: 2.5px solid rgba(229, 184, 105, 0.28);
       background:
         radial-gradient(circle at 50% 50%, rgba(255,255,255,0.04), transparent 75%),
         repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 4px);
       box-shadow: 0 28px 65px rgba(0,0,0,0.85), inset 0 0 45px rgba(0,0,0,0.65);
-      transform: rotateX(10deg);
+      transform: rotateX(9deg);
     }
 
-    /* ================= GEM BANK (100% STATIC HIT-BOX WRAPPER) ================= */
+    /* ================= GEM BANK ================= */
     .gem-bank-col {
-      display: flex; flex-direction: column; gap: 8px;
+      display: flex; flex-direction: column; gap: 9px;
       padding: 10px; background: rgba(10, 7, 5, 0.65);
       border-radius: 16px; border: 1px solid rgba(229, 184, 105, 0.22);
     }
 
     .gem-slot {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       position: relative;
       cursor: pointer;
       display: flex;
@@ -349,7 +478,7 @@
     .gem-slot.empty:not(.is-gold) { cursor: not-allowed; }
 
     .gem-chip-inner {
-      width: 50px; height: 50px; border-radius: 50%;
+      width: 52px; height: 52px; border-radius: 50%;
       position: relative;
       display: flex; align-items: center; justify-content: center;
       transition: transform 0.16s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.16s ease;
@@ -383,7 +512,7 @@
       position: absolute; bottom: -4px; right: -4px;
       background: #140d09; color: var(--gold-bright);
       border: 1px solid var(--gold); border-radius: 999px;
-      font-size: 0.7rem; font-weight: 800; padding: 1px 6px;
+      font-size: 0.72rem; font-weight: 800; padding: 1px 6px;
       pointer-events: none;
     }
 
@@ -394,14 +523,14 @@
     .c-black { background: radial-gradient(circle at 30% 30%, #475569, #0f172a); color: #f8fafc; }
     .c-gold  { background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04); color: #1c1917; }
 
-    /* Center Market (Nobles + 3 Tiers) */
-    .market-area { display: flex; flex-direction: column; gap: 9px; }
-    .nobles-row { display: flex; justify-content: center; gap: 11px; margin-bottom: 2px; }
+    /* Center Market */
+    .market-area { display: flex; flex-direction: column; gap: 10px; }
+    .nobles-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 3px; }
 
-    .noble-slot { width: 72px; aspect-ratio: 1 / 1; position: relative; }
+    .noble-slot { width: 84px; aspect-ratio: 1 / 1; position: relative; }
     .noble-slot:hover { z-index: 35; }
     .noble-tile-inner {
-      width: 100%; height: 100%; border-radius: 10px;
+      width: 100%; height: 100%; border-radius: 11px;
       border: 2px solid var(--gold);
       background: linear-gradient(145deg, #3b2618, #1c110a);
       box-shadow: 0 4px 0 #120a06, 0 8px 16px rgba(0,0,0,0.65);
@@ -410,15 +539,48 @@
       transition: transform 0.2s ease;
       pointer-events: none;
     }
-    .noble-slot:hover .noble-tile-inner { transform: rotateX(-10deg) translateY(-6px) scale(1.2); }
-    .noble-pts { font-family: Georgia, serif; font-weight: 900; font-size: 0.95rem; color: var(--gold-bright); text-shadow: 0 1px 4px #000; z-index: 2; }
-    .noble-reqs { display: flex; flex-direction: column; gap: 2px; z-index: 2; align-self: flex-start; }
-    .noble-req-pill { font-size: 0.62rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.45); }
+    .noble-slot:hover .noble-tile-inner { transform: rotateX(-9deg) translateY(-6px) scale(1.22); }
+    .noble-pts {
+      align-self: flex-start;
+      background: rgba(12, 8, 5, 0.88);
+      border: 1px solid var(--gold);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: Georgia, serif;
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--gold-bright);
+      z-index: 2;
+    }
+    .noble-reqs {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+      z-index: 2;
+      width: 100%;
+      background: rgba(10, 7, 5, 0.72);
+      padding: 3px 2px;
+      border-radius: 6px;
+    }
+    .noble-req-pill {
+      min-width: 21px;
+      height: 21px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.85);
+    }
 
-    .tier-row { display: flex; gap: 11px; align-items: center; }
+    .tier-row { display: flex; gap: 12px; align-items: center; }
 
     .card-slot, .deck-slot {
-      width: 82px;
+      width: 84px;
       aspect-ratio: 57 / 89;
       position: relative;
       cursor: pointer;
@@ -455,6 +617,39 @@
       transform-origin: center center;
     }
 
+    /* Bingkai Ornamen Emas & Kilau Foil Kartu Boardgame */
+    .dev-card-inner::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 7px;
+      border: 1px solid rgba(229, 184, 105, 0.45);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .dev-card-inner::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255, 240, 185, 0.28) 48%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(229, 184, 105, 0.22) 52%,
+        transparent 65%
+      );
+      transform: translateX(-65%) rotate(12deg);
+      transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.25, 1);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .card-slot:hover .dev-card-inner::after {
+      transform: translateX(65%) rotate(12deg);
+    }
+
     .dev-card-inner.affordable {
       border: 2px solid #4ade80;
       box-shadow: 0 0 16px rgba(74, 222, 128, 0.55), 0 6px 14px rgba(0,0,0,0.7);
@@ -466,7 +661,7 @@
     }
 
     .card-slot:hover .dev-card-inner {
-      transform: rotateX(-10deg) translateY(-10px) scale(1.24);
+      transform: rotateX(-9deg) translateY(-10px) scale(1.24);
       box-shadow: 0 22px 35px rgba(0,0,0,0.9), 0 0 0 1.5px var(--gold-bright);
     }
 
@@ -484,10 +679,14 @@
     }
 
     .card-art-bg {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       z-index: 1;
       pointer-events: none;
+      filter: contrast(1.08) saturate(1.12);
     }
 
     .card-costs {
@@ -550,7 +749,7 @@
     .mini-act-btn:hover { filter: brightness(1.12); transform: scale(1.03); }
     .act-buy { background: #22c55e; color: #052e16; border-color: #86efac; }
 
-    /* ================= BOTTOM REAL-LIFE PLAYER MAT (UNIFIED STACKS) ================= */
+    /* ================= BOTTOM REAL-LIFE PLAYER MAT ================= */
     .player-dock {
       background: linear-gradient(0deg, #0b0705 0%, rgba(24, 16, 11, 0.98) 100%);
       border-top: 2px solid var(--gold-dim);
@@ -568,11 +767,36 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-width: 140px;
+      min-width: 162px;
       padding: 9px 13px;
       background: rgba(255,255,255,0.03);
       border: 1px solid rgba(229, 184, 105, 0.22);
       border-radius: 12px;
+    }
+
+    .my-owned-nobles-strip {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .owned-noble-card {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold-bright);
+      position: relative;
+      overflow: hidden;
+      padding: 3px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.85), 0 0 8px rgba(229, 184, 105, 0.35);
+      transition: transform 0.16s ease;
+    }
+    .owned-noble-card:hover {
+      transform: translateY(-5px) scale(1.22);
+      z-index: 40;
     }
 
     .player-unified-tableau {
@@ -728,7 +952,7 @@
     .emote-btn:hover { background: rgba(229, 184, 105, 0.25); }
 
     .floating-emote-pop {
-      position: fixed; top: 76px; right: 24px;
+      position: fixed; top: 82px; right: 24px;
       background: rgba(20, 14, 10, 0.92); border: 1px solid var(--gold);
       padding: 8px 14px; border-radius: 12px; font-size: 1.05rem;
       animation: popFade 2.4s forwards; z-index: 90;
@@ -740,18 +964,72 @@
       100% { opacity: 0; transform: translateY(-15px); }
     }
 
+    /* ================= FLYING ANIMATION LAYER ================= */
+    #flying-fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+    }
+    .flying-token-fx {
+      position: fixed;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px dashed rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.85), 0 0 18px rgba(255,224,158,0.65);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s ease;
+    }
+    .flying-card-fx {
+      position: fixed;
+      width: 78px;
+      aspect-ratio: 57 / 89;
+      border-radius: 10px;
+      border: 2px solid var(--gold-bright);
+      background: #1c1613;
+      overflow: hidden;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.9), 0 0 24px rgba(255,224,158,0.75);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.78s ease;
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.82);
       display: none; align-items: center; justify-content: center; z-index: 100;
     }
     .modal-box {
       background: #1c130e; border: 2px solid var(--gold);
-      border-radius: 16px; padding: 24px; max-width: 460px; width: 92%; text-align: center;
+      border-radius: 16px; padding: 24px; max-width: 500px; width: 92%; text-align: center;
       box-shadow: 0 24px 60px rgba(0,0,0,0.9);
+    }
+    .title-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(229, 184, 105, 0.16);
+      border: 1px solid rgba(229, 184, 105, 0.5);
+      color: var(--gold-bright);
+      margin-top: 3px;
     }
   </style>
 </head>
 <body>
+
+  <!-- Watermark -->
+  <div class="rey-watermark">made by rey</div>
+
+  <!-- Witty Alert Container -->
+  <div class="witty-alert-stack" id="witty-alert-stack"></div>
+
+  <!-- Flying Animation Layer -->
+  <div id="flying-fx-layer"></div>
 
   <!-- ================= LOBBY SCREEN ================= -->
   <div id="lobby-screen">
@@ -781,13 +1059,24 @@
         </div>
       </div>
 
-      <div class="form-group">
-        <label>Kapasitas Room (Jika Buat Room Baru)</label>
-        <select id="select-max-players">
-          <option value="2">2 Pemain (Duel)</option>
-          <option value="3">3 Pemain</option>
-          <option value="4" selected>4 Pemain (Full Party)</option>
-        </select>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>Kapasitas Room</label>
+          <select id="select-max-players">
+            <option value="2">2 Pemain (Duel)</option>
+            <option value="3">3 Pemain</option>
+            <option value="4" selected>4 Pemain (Full Party)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Timer Giliran</label>
+          <select id="select-turn-timer">
+            <option value="0" selected>No Timer (Santai)</option>
+            <option value="60">60 Detik / Giliran</option>
+            <option value="45">45 Detik / Giliran</option>
+          </select>
+        </div>
       </div>
 
       <button class="btn btn-primary" style="width:100%" onclick="createRoom()">+ Buat Party Room Baru</button>
@@ -806,6 +1095,7 @@
         <div>
           <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Kode Party Room</div>
           <div class="room-code-text" id="display-room-code">GEM-XXX</div>
+          <div style="font-size:0.72rem; color:var(--gold); margin-top:2px;" id="display-room-timer">⏱️ Mode: No Timer</div>
         </div>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-secondary" style="padding:8px 12px; font-size:0.8rem;" onclick="copyRoomCode()">Salin Kode</button>
@@ -827,11 +1117,18 @@
 
   <!-- ================= GAME SCREEN ================= -->
   <div id="game-screen">
+    <!-- Live Action Ticker -->
+    <div class="action-ticker-box">
+      <div class="ticker-label">📜 Aktivitas Terakhir</div>
+      <div id="live-ticker-text">Meja siap dimainkan...</div>
+    </div>
+
     <div class="top-hud">
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="font-family:Georgia,serif; font-weight:800; color:var(--gold-bright);">SPLENDOR</span>
         <span id="hud-room-code" style="font-family:monospace; font-size:0.78rem; padding:2px 7px; border:1px solid var(--border-gold); border-radius:6px;"></span>
         <span id="turn-banner" style="font-size:0.84rem; font-weight:700; color:#4ade80;"></span>
+        <span id="turn-timer-pill" class="timer-pill" style="display:none;">⏱️ 60s</span>
       </div>
 
       <div class="opponents-strip" id="opponents-strip"></div>
@@ -870,14 +1167,15 @@
     </div>
 
     <!-- Bottom Real-Life Player Mat -->
-    <div class="player-dock">
+    <div class="player-dock" id="my-player-dock">
       <div class="player-identity-box">
         <div style="font-size:0.82rem; color:var(--text-main); font-weight:700;" id="my-name-label">Kamu</div>
         <div style="font-family:Georgia,serif; font-size:1.55rem; font-weight:900; color:var(--gold-bright); line-height:1.1; margin:3px 0;">
           <span id="my-points">0</span> <span style="font-size:0.75rem; font-weight:400;">Poin</span>
         </div>
-        <div style="font-size:0.72rem; color:var(--text-muted);" id="my-nobles-count">👑 0 Bangsawan</div>
         <div style="font-size:0.72rem; color:var(--gold); margin-top:2px;">🪙 Total Koin: <strong id="my-token-total">0</strong>/10</div>
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;" id="my-nobles-count">👑 Bangsawan (0):</div>
+        <div class="my-owned-nobles-strip" id="my-owned-nobles-strip"></div>
       </div>
 
       <div class="player-unified-tableau" id="my-unified-tableau"></div>
@@ -897,7 +1195,7 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://PLACEHOLDER.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const BACKEND_URL = "https://myspace-returns-altered-sought.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
 
@@ -939,9 +1237,11 @@
 
   let selectedAvatar = '👑';
   let currentRoom = null;
+  let prevRoom = null;
   let draftGems = {};
   let isBookingMode = false;
   let wasMyTurn = false;
+  let timerInterval = null;
 
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playChime(freq = 520, dur = 0.12) {
@@ -960,10 +1260,203 @@
     } catch (e) {}
   }
 
-  // Lonceng dua nada khusus saat giliran pemain tiba
   function playTurnNotification() {
-    playChime(587.33, 0.14); // D5
-    setTimeout(() => playChime(880, 0.22), 130); // A5
+    playChime(587.33, 0.14);
+    setTimeout(() => playChime(880, 0.22), 130);
+  }
+
+  // ================= COUNTDOWN TIMER UI =================
+  function syncTurnTimerUI(room) {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    const pill = document.getElementById('turn-timer-pill');
+    if (!pill) return;
+
+    if (!room || !room.game || room.game.phase === 'GAME_OVER' || !room.game.turnDeadline) {
+      pill.style.display = 'none';
+      return;
+    }
+
+    pill.style.display = 'inline-block';
+    const updateTick = () => {
+      const remainMs = Math.max(0, room.game.turnDeadline - Date.now());
+      const sec = Math.ceil(remainMs / 1000);
+      pill.textContent = `⏱️ ${sec}s`;
+      if (sec <= 10) {
+        pill.classList.add('urgent');
+      } else {
+        pill.classList.remove('urgent');
+      }
+    };
+    updateTick();
+    timerInterval = setInterval(updateTick, 300);
+  }
+
+  // ================= WITTY ALERTS SYSTEM =================
+  function showWittyAlert(text) {
+    const stack = document.getElementById('witty-alert-stack');
+    if (!stack) return;
+    if (stack.children.length >= 2) {
+      stack.firstElementChild.remove();
+    }
+    const toast = document.createElement('div');
+    toast.className = 'witty-toast';
+    toast.textContent = text;
+    stack.appendChild(toast);
+    setTimeout(() => toast.remove(), 3800);
+  }
+
+  function evaluateWittyEvents(oldRoom, newRoom) {
+    if (!oldRoom || !oldRoom.game || !newRoom.game) return;
+    if (oldRoom.code !== newRoom.code) return;
+
+    const oldG = oldRoom.game;
+    const newG = newRoom.game;
+
+    if (!oldG.finalRoundTriggered && newG.finalRoundTriggered) {
+      const leader = newRoom.players.find(p => p.points >= 15);
+      showWittyAlert(`🚨 ${leader ? leader.name : 'Seseorang'} tembus 15 poin! Ronde terakhir, jangan panik!`);
+      return;
+    }
+
+    for (const np of newRoom.players) {
+      const op = oldRoom.players.find(x => x.sessionId === np.sessionId);
+      if (!op) continue;
+
+      if (!op.surrendered && np.surrendered) {
+        showWittyAlert(`🏳️ ${np.name} kibarkan bendera putih! Koinnya langsung disita bank.`);
+        continue;
+      }
+
+      if (np.nobles.length > op.nobles.length) {
+        const latestNoble = np.nobles[np.nobles.length - 1];
+        showWittyAlert(`👑 Bangsawan ${latestNoble.name} kepincut sama ${np.name}! Auto +3 poin!`);
+        continue;
+      }
+
+      if (np.cards.length > op.cards.length) {
+        const bought = np.cards[np.cards.length - 1];
+        const oldTokenSum = Object.values(op.tokens).reduce((a, b) => a + b, 0);
+        const newTokenSum = Object.values(np.tokens).reduce((a, b) => a + b, 0);
+
+        if (bought.points >= 4) {
+          showWittyAlert(`💎 Sultan ${np.name} borong kartu sultan (+${bought.points} poin)! Dompet lawan bergetar.`);
+        } else if (oldTokenSum === newTokenSum) {
+          showWittyAlert(`🤑 ${np.name} beli kartu GRATIS modal diskon! Kasir bank menangis.`);
+        } else if (np.points >= 12 && op.points < 12) {
+          showWittyAlert(`🔥 ${np.name} udah ${np.points} poin! Hati-hati ditikung di tikungan terakhir!`);
+        }
+        continue;
+      }
+
+      if (np.reservedCount > op.reservedCount) {
+        showWittyAlert(`🕵️ ${np.name} diam-diam mengamankan kartu ke brankas (+1 Emas)!`);
+        continue;
+      }
+
+      const oldTotal = Object.values(op.tokens).reduce((a, b) => a + b, 0);
+      const newTotal = Object.values(np.tokens).reduce((a, b) => a + b, 0);
+      if (newTotal > 10 && oldTotal <= 10) {
+        showWittyAlert(`💰 ${np.name} rakus banget ambil koin sampai meluber (>10)! Balikin woy!`);
+      } else if (newTotal === 10 && oldTotal < 10) {
+        showWittyAlert(`🏦 ${np.name} menimbun 10 koin penuh! Udah kayak tengkulak permata.`);
+      }
+    }
+  }
+
+  // ================= FLYING CARD & TOKEN ANIMATIONS =================
+  function animateFlyingObjects(oldRoom, newRoom) {
+    if (!oldRoom || !oldRoom.game || !newRoom.game) return;
+    if (oldRoom.code !== newRoom.code) return;
+
+    const fxLayer = document.getElementById('flying-fx-layer');
+    if (!fxLayer) return;
+
+    for (const np of newRoom.players) {
+      const op = oldRoom.players.find(x => x.sessionId === np.sessionId);
+      if (!op) continue;
+
+      const isMe = np.sessionId === sessionId;
+      const targetEl = isMe
+        ? document.getElementById('my-player-dock')
+        : document.getElementById(`opp-card-${np.sessionId}`);
+
+      if (!targetEl) continue;
+      const targetRect = targetEl.getBoundingClientRect();
+      const destX = targetRect.left + targetRect.width * 0.45;
+      const destY = targetRect.top + targetRect.height * 0.4;
+
+      let delayIdx = 0;
+      for (const color of ALL_GEMS) {
+        const diff = (np.tokens[color] || 0) - (op.tokens[color] || 0);
+        if (diff > 0) {
+          const bankSlot = document.getElementById(`bank-slot-${color}`);
+          if (!bankSlot) continue;
+          const srcRect = bankSlot.getBoundingClientRect();
+          const countToFly = Math.min(diff, 2);
+
+          for (let i = 0; i < countToFly; i++) {
+            const chip = document.createElement('div');
+            chip.className = `flying-token-fx c-${color}`;
+            chip.innerHTML = gemSVG(color, 22);
+            chip.style.left = `${srcRect.left + 4}px`;
+            chip.style.top = `${srcRect.top + 4}px`;
+            fxLayer.appendChild(chip);
+
+            const dx = destX - srcRect.left + (i * 14 - 7);
+            const dy = destY - srcRect.top;
+
+            setTimeout(() => {
+              requestAnimationFrame(() => {
+                chip.style.transform = `translate(${dx}px, ${dy}px) scale(0.55) rotate(220deg)`;
+                chip.style.opacity = '0.15';
+              });
+            }, delayIdx * 90);
+            delayIdx++;
+            setTimeout(() => chip.remove(), 850 + delayIdx * 90);
+          }
+        }
+      }
+
+      let flownCard = null;
+      if (np.cards.length > op.cards.length) {
+        flownCard = np.cards[np.cards.length - 1];
+      } else if (np.reservedCount > op.reservedCount) {
+        flownCard = { tier: 2, bonus: 'gold', points: '🔒' };
+      }
+
+      if (flownCard) {
+        const marketEl = document.querySelector('.market-area');
+        if (marketEl) {
+          const mRect = marketEl.getBoundingClientRect();
+          const startX = mRect.left + mRect.width * 0.48;
+          const startY = mRect.top + mRect.height * 0.48;
+
+          const cardEl = document.createElement('div');
+          cardEl.className = 'flying-card-fx';
+          cardEl.innerHTML = `
+            ${flownCard.bonus !== 'gold' ? cardIllustrationSVG(flownCard) : ''}
+            <div class="card-top-bar">
+              <span class="card-points">${flownCard.points || ''}</span>
+              <span>${gemSVG(flownCard.bonus, 16)}</span>
+            </div>
+          `;
+          cardEl.style.left = `${startX}px`;
+          cardEl.style.top = `${startY}px`;
+          fxLayer.appendChild(cardEl);
+
+          const dx = destX - startX;
+          const dy = destY - startY;
+          requestAnimationFrame(() => {
+            cardEl.style.transform = `translate(${dx}px, ${dy}px) scale(0.5) rotate(-14deg)`;
+            cardEl.style.opacity = '0.2';
+          });
+          setTimeout(() => cardEl.remove(), 820);
+        }
+      }
+    }
   }
 
   function gemSVG(color, size = 22) {
@@ -987,145 +1480,15 @@
   }
 
   function cardIllustrationSVG(card) {
-    const numId = parseInt((card.id || 'c_1').replace(/\D/g, ''), 10) || 1;
-    const variant = numId % 4;
-    const uid = `${card.id}_${card.bonus}`;
-
-    const palettes = {
-      white: { sky1: '#1e293b', sky2: '#475569', glow: '#f8fafc', acc: '#cbd5e1' },
-      blue:  { sky1: '#0f172a', sky2: '#1d4ed8', glow: '#60a5fa', acc: '#93c5fd' },
-      green: { sky1: '#052e16', sky2: '#047857', glow: '#34d399', acc: '#6ee7b7' },
-      red:   { sky1: '#2a0808', sky2: '#991b1b', glow: '#f87171', acc: '#fca5a5' },
-      black: { sky1: '#09090b', sky2: '#27272a', glow: '#a1a1aa', acc: '#e4e4e7' }
-    };
-    const p = palettes[card.bonus] || palettes.white;
-
-    if (card.tier === 1) {
-      if (variant === 0) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <defs><radialGradient id="bg_${uid}" cx="50%" cy="48%"><stop offset="0%" stop-color="${p.glow}" stop-opacity="0.65"/><stop offset="100%" stop-color="${p.sky1}"/></radialGradient></defs>
-          <rect width="100" height="150" fill="url(#bg_${uid})"/>
-          <polygon points="0,150 0,60 28,95 45,150" fill="#140e0a"/>
-          <polygon points="100,150 100,50 72,92 55,150" fill="#140e0a"/>
-          <polygon points="42,115 50,72 58,115" fill="${p.acc}" opacity="0.85"/>
-          <polygon points="32,122 39,88 46,122" fill="${p.glow}" opacity="0.7"/>
-          <polygon points="54,122 61,85 68,122" fill="${p.glow}" opacity="0.7"/>
-        </svg>`;
-      }
-      if (variant === 1) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <rect width="100" height="150" fill="${p.sky1}"/>
-          <path d="M12,150 L12,62 Q50,24 88,62 L88,150 Z" fill="${p.sky2}" opacity="0.55"/>
-          <circle cx="50" cy="54" r="16" fill="${p.glow}" opacity="0.5"/>
-          <line x1="50" y1="36" x2="50" y2="50" stroke="#fde047" stroke-width="2"/>
-          <circle cx="50" cy="53" r="4" fill="#fef08a"/>
-          <path d="M25,150 L44,95 M75,150 L56,95 M34,125 L66,125 M29,138 L71,138" stroke="#78350f" stroke-width="3"/>
-        </svg>`;
-      }
-      if (variant === 2) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="${p.sky1}"/></linearGradient></defs>
-          <rect width="100" height="150" fill="url(#bg_${uid})"/>
-          <circle cx="72" cy="44" r="12" fill="#fef3c7" opacity="0.85"/>
-          <polygon points="0,150 32,68 62,150" fill="#1c1410"/>
-          <polygon points="38,150 74,58 100,150" fill="#120c09"/>
-          <circle cx="48" cy="108" r="5" fill="${p.glow}"/>
-        </svg>`;
-      }
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <rect width="100" height="150" fill="${p.sky1}"/>
-        <polygon points="0,105 45,55 100,105 100,150 0,150" fill="#1e1611"/>
-        <path d="M46,72 Q62,102 35,125 T58,150 L72,150 Q48,125 68,102 Z" fill="${p.glow}" opacity="0.75"/>
-      </svg>`;
-    }
-
-    if (card.tier === 2) {
-      if (variant === 0) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="#090d16"/></linearGradient></defs>
-          <rect width="100" height="150" fill="url(#bg_${uid})"/>
-          <circle cx="50" cy="68" r="24" fill="${p.glow}" opacity="0.28"/>
-          <path d="M48,34 Q78,62 48,92 Z" fill="#fef3c7" opacity="0.88"/>
-          <path d="M45,42 Q26,64 45,88 Z" fill="${p.acc}" opacity="0.85"/>
-          <path d="M20,98 L80,98 L68,116 L32,116 Z" fill="#78350f" stroke="#e5b869" stroke-width="1"/>
-          <path d="M0,116 Q25,110 50,116 T100,116 L100,150 L0,150 Z" fill="#0f172a"/>
-        </svg>`;
-      }
-      if (variant === 1) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b45309"/><stop offset="65%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="#1c110a"/></linearGradient></defs>
-          <rect width="100" height="150" fill="url(#bg_${uid})"/>
-          <circle cx="52" cy="56" r="18" fill="#fde047" opacity="0.75"/>
-          <path d="M0,104 Q35,88 70,106 T100,98 L100,150 L0,150 Z" fill="#451a03"/>
-          <path d="M0,122 Q50,108 100,124 L100,150 L0,150 Z" fill="#1c0d06"/>
-        </svg>`;
-      }
-      if (variant === 2) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <rect width="100" height="150" fill="${p.sky1}"/>
-          <path d="M22,135 L22,72 Q50,42 78,72 L78,135 Z" fill="#291d18" stroke="#d97706" stroke-width="2"/>
-          <circle cx="50" cy="92" r="15" fill="#f97316"/>
-          <circle cx="50" cy="94" r="9" fill="#fef08a"/>
-          <polygon points="50,52 57,62 50,72 43,62" fill="${p.glow}"/>
-        </svg>`;
-      }
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <rect width="100" height="150" fill="${p.sky2}"/>
-        <path d="M0,108 Q50,62 100,108 L100,124 Q50,82 0,124 Z" fill="#d6d3d1"/>
-        <rect x="0" y="120" width="100" height="30" fill="#0c4a6e"/>
-        <circle cx="50" cy="54" r="13" fill="${p.glow}" opacity="0.6"/>
-      </svg>`;
-    }
-
-    if (variant === 0) {
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <defs><radialGradient id="bg_${uid}" cx="50%" cy="35%"><stop offset="0%" stop-color="#fde047" stop-opacity="0.55"/><stop offset="60%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="#09070a"/></radialGradient></defs>
-        <rect width="100" height="150" fill="url(#bg_${uid})"/>
-        <path d="M20,145 L20,76 Q50,30 80,76 L80,145 Z" fill="#231712" stroke="#e5b869" stroke-width="1.8"/>
-        <rect x="46" y="24" width="8" height="14" fill="#e5b869"/>
-        <circle cx="50" cy="78" r="13" fill="${p.glow}" stroke="#fde047" stroke-width="2"/>
-      </svg>`;
-    }
-    if (variant === 1) {
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <rect width="100" height="150" fill="${p.sky1}"/>
-        <polygon points="15,62 50,36 85,62" fill="#b45309" stroke="#fde047" stroke-width="1.5"/>
-        <rect x="22" y="62" width="10" height="75" fill="#e7e5e4"/>
-        <rect x="45" y="62" width="10" height="75" fill="#e7e5e4"/>
-        <rect x="68" y="62" width="10" height="75" fill="#e7e5e4"/>
-        <rect x="14" y="135" width="72" height="15" fill="#78350f"/>
-        <circle cx="50" cy="50" r="6" fill="${p.glow}"/>
-      </svg>`;
-    }
-    if (variant === 2) {
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <defs><radialGradient id="bg_${uid}" cx="50%" cy="50%"><stop offset="0%" stop-color="${p.glow}" stop-opacity="0.45"/><stop offset="100%" stop-color="#14090c"/></radialGradient></defs>
-        <rect width="100" height="150" fill="url(#bg_${uid})"/>
-        <polygon points="24,104 28,66 42,84 50,58 58,84 72,66 76,104" fill="#eab308" stroke="#fef08a" stroke-width="1.5"/>
-        <circle cx="50" cy="88" r="6" fill="${p.glow}"/>
-        <rect x="22" y="104" width="56" height="10" rx="3" fill="#ca8a04"/>
-      </svg>`;
-    }
-    return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-      <rect width="100" height="150" fill="#090d1a"/>
-      <circle cx="26" cy="40" r="2" fill="#fef08a"/><circle cx="76" cy="34" r="2.5" fill="#fef08a"/><circle cx="66" cy="56" r="1.8" fill="#fff"/>
-      <path d="M32,145 L36,68 Q50,46 64,68 L68,145 Z" fill="#1e293b" stroke="#e5b869" stroke-width="1.5"/>
-      <circle cx="50" cy="66" r="9" fill="${p.glow}"/>
-    </svg>`;
+    const numId = parseInt((card.id || '1').replace(/\D/g, ''), 10) || 1;
+    const variant = numId % 2;
+    const imgPath = `assets/cards/t${card.tier}_${card.bonus}_${variant}.webp`;
+    return `<img src="${imgPath}" alt="" class="card-art-bg" />`;
   }
 
   function nobleIllustrationSVG(noble) {
-    const colors = {
-      n1: '#991b1b', n2: '#1e3a8a', n3: '#065f46', n4: '#78350f', n5: '#4c1d95',
-      n6: '#831843', n7: '#713f12', n8: '#115e59', n9: '#312e81', n10: '#3f3f46'
-    };
-    const bg = colors[noble.id] || '#3b2618';
-    return `<svg class="card-art-bg" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <rect width="100" height="100" fill="${bg}"/>
-      <circle cx="56" cy="36" r="16" fill="#fde68a" opacity="0.85"/>
-      <path d="M32,100 Q56,56 82,100 Z" fill="#1c1917" stroke="#e5b869" stroke-width="2"/>
-      <polygon points="44,22 50,12 56,20 62,12 68,22" fill="#eab308"/>
-    </svg>`;
+    const imgPath = `assets/cards/${noble.id}.webp`;
+    return `<img src="${imgPath}" alt="" class="card-art-bg" />`;
   }
 
   document.querySelectorAll('.avatar-opt').forEach(el => {
@@ -1153,8 +1516,9 @@
   function createRoom() {
     const playerName = document.getElementById('input-name').value.trim() || 'Merchant';
     const maxPlayers = document.getElementById('select-max-players').value;
+    const turnDurationSec = document.getElementById('select-turn-timer').value;
     localStorage.setItem('splendor_player_name', playerName);
-    socket.emit('room:create', { sessionId, playerName, avatar: selectedAvatar, maxPlayers }, (res) => {
+    socket.emit('room:create', { sessionId, playerName, avatar: selectedAvatar, maxPlayers, turnDurationSec }, (res) => {
       if (res.ok) {
         localStorage.setItem('splendor_room_code', res.code);
         playChime(660, 0.15);
@@ -1188,7 +1552,6 @@
   }
   function sendEmote(emote) { socket.emit('room:emote', { emote }); }
 
-  // ================= SURRENDER, FORCE END, LEAVE & REMATCH =================
   function confirmSurrender() {
     if (!currentRoom || currentRoom.game?.phase === 'GAME_OVER') return;
     const me = currentRoom.players.find(p => p.sessionId === sessionId);
@@ -1202,7 +1565,7 @@
 
   function confirmForceEnd() {
     if (!currentRoom || currentRoom.hostSessionId !== sessionId) return;
-    if (confirm('Akhiri pertandingan sekarang untuk semua pemain? (Setelahnya kamu bisa memilih Main Lagi atau Keluar Room)')) {
+    if (confirm('Akhiri pertandingan sekarang untuk semua pemain?')) {
       socket.emit('game:forceEnd', (res) => {
         if (res && !res.ok) alert(res.error);
       });
@@ -1219,7 +1582,9 @@
     socket.emit('room:leave', () => {
       localStorage.removeItem('splendor_room_code');
       currentRoom = null;
+      prevRoom = null;
       wasMyTurn = false;
+      if (timerInterval) clearInterval(timerInterval);
       document.getElementById('action-modal').style.display = 'none';
       document.getElementById('game-screen').style.display = 'none';
       document.getElementById('lobby-screen').style.display = 'flex';
@@ -1231,19 +1596,34 @@
   function restartMatch() {
     socket.emit('room:restart', (res) => {
       if (res && !res.ok) alert(res.error);
-      else playChime(660, 0.16);
+      else {
+        playChime(660, 0.16);
+        showWittyAlert('🔄 Ronde baru dimulai! Semoga hoki tidak ampas lagi.');
+      }
     });
   }
 
   socket.on('room:update', (room) => {
+    const oldSnapshot = currentRoom;
     currentRoom = room;
     isBookingMode = false;
     draftGems = {};
+
     if (room.status === 'lobby') {
       wasMyTurn = false;
+      prevRoom = null;
+      if (timerInterval) clearInterval(timerInterval);
       renderLobby(room);
     } else {
       renderGame(room);
+      syncTurnTimerUI(room);
+      if (oldSnapshot && oldSnapshot.status === 'playing') {
+        animateFlyingObjects(oldSnapshot, room);
+        evaluateWittyEvents(oldSnapshot, room);
+      } else if ((!oldSnapshot || oldSnapshot.status === 'lobby') && room.status === 'playing') {
+        showWittyAlert('🎲 Meja dibuka! Siapa cepat dia dapat, siapa lambat dapat ampas.');
+      }
+      prevRoom = room;
     }
   });
 
@@ -1264,6 +1644,8 @@
     document.getElementById('waiting-panel').style.display = 'block';
 
     document.getElementById('display-room-code').textContent = room.code;
+    document.getElementById('display-room-timer').textContent =
+      room.turnDurationSec > 0 ? `⏱️ Mode Timer: ${room.turnDurationSec} Detik / Giliran` : '⏱️ Mode: No Timer (Santai)';
     document.getElementById('player-count-label').textContent = `${room.players.length}/${room.maxPlayers}`;
 
     const me = room.players.find(p => p.sessionId === sessionId);
@@ -1300,7 +1682,6 @@
     return b;
   }
 
-  // Hitung rincian kekurangan biaya kartu
   function getMissingBreakdown(player, card) {
     const bonuses = getBonuses(player);
     const missing = {};
@@ -1326,10 +1707,6 @@
     };
   }
 
-  function canAfford(player, card) {
-    return getMissingBreakdown(player, card).affordable;
-  }
-
   function renderGemBankOnly(room) {
     const g = room.game;
     const bankCol = document.getElementById('gem-bank-col');
@@ -1339,7 +1716,8 @@
       const isGold = color === 'gold';
       const goldActiveClass = (isGold && isBookingMode) ? 'gold-booking-active' : '';
       return `
-        <div class="gem-slot ${count === 0 ? 'empty' : ''} ${isGold ? 'is-gold' : ''} ${drafted > 0 ? 'selected-draft' : ''} ${goldActiveClass}"
+        <div id="bank-slot-${color}"
+             class="gem-slot ${count === 0 ? 'empty' : ''} ${isGold ? 'is-gold' : ''} ${drafted > 0 ? 'selected-draft' : ''} ${goldActiveClass}"
              onclick="selectBankGem('${color}')"
              title="${isGold ? 'Klik token Emas untuk mode Booking kartu' : 'Ambil token ' + color}">
           <div class="gem-chip-inner c-${color}">
@@ -1393,24 +1771,24 @@
           topCardHTML = `<div class="opp-empty-card"></div>`;
         } else {
           const vis = Math.min(group.length, 4);
-          const stackH = 26 + (vis - 1) * 5;
+          const stackH = 36 + (vis - 1) * 6;
           let cardsStr = '';
           for (let i = 0; i < vis; i++) {
-            cardsStr += `<div class="opp-mini-card c-${color}" style="top: ${i * 5}px; z-index: ${i + 1};">
-              ${i === vis - 1 ? `<span style="font-size:0.62rem; font-weight:900;">${group.length}</span>` : ''}
+            cardsStr += `<div class="opp-mini-card c-${color}" style="top: ${i * 6}px; z-index: ${i + 1};">
+              ${i === vis - 1 ? `<span style="font-size:0.74rem; font-weight:900;">${group.length}</span>` : ''}
             </div>`;
           }
           topCardHTML = `<div class="opp-card-stack" style="height: ${stackH}px;">${cardsStr}</div>`;
         }
       } else {
-        topCardHTML = `<div class="opp-empty-card" style="border-color:rgba(253,224,71,0.4); display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:#fde047;" title="Kartu Booking Lawan">📜${opp.reservedCount}</div>`;
+        topCardHTML = `<div class="opp-empty-card" style="border-color:rgba(253,224,71,0.45); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:800; color:#fde047;" title="Kartu Booking Lawan">📜${opp.reservedCount}</div>`;
       }
 
       let bottomCoinHTML = '';
       if (tokenQty <= 0) {
         bottomCoinHTML = `<div class="opp-coin-wrap"><div class="opp-empty-coin"></div></div>`;
       } else {
-        const shadowStack = tokenQty > 1 ? `box-shadow: 0 3px 0 #120b08, 0 5px 0 rgba(255,255,255,0.28), 0 6px 8px #000;` : '';
+        const shadowStack = tokenQty > 1 ? `box-shadow: 0 3px 0 #120b08, 0 6px 0 rgba(255,255,255,0.32), 0 8px 10px #000;` : '';
         bottomCoinHTML = `
           <div class="opp-coin-wrap">
             <div class="opp-coin-disc c-${color}" style="${shadowStack}">
@@ -1438,7 +1816,11 @@
     const activePlayer = room.players[g.turnIndex];
     const isMyTurn = activePlayer.sessionId === sessionId && g.phase === 'ACTION' && !me.surrendered;
 
-    // Bunyi lonceng notifikasi saat giliran berpindah ke kamu
+    const tickerEl = document.getElementById('live-ticker-text');
+    if (tickerEl && g.log && g.log.length > 0) {
+      tickerEl.textContent = g.log[0];
+    }
+
     if (isMyTurn && !wasMyTurn) {
       playTurnNotification();
       const banner = document.getElementById('turn-banner');
@@ -1448,7 +1830,6 @@
     }
     wasMyTurn = isMyTurn;
 
-    // Kontrol HUD Host & Surrender
     document.getElementById('btn-host-end').style.display = (me.isHost && g.phase !== 'GAME_OVER') ? 'inline-block' : 'none';
     document.getElementById('btn-surrender').style.display = (!me.surrendered && g.phase !== 'GAME_OVER') ? 'inline-block' : 'none';
 
@@ -1467,14 +1848,26 @@
       .filter(p => p.sessionId !== sessionId)
       .map(p => {
         const isTurn = activePlayer.sessionId === p.sessionId && g.phase !== 'GAME_OVER';
+        const oppNoblesHTML = p.nobles.length > 0
+          ? `<div class="opp-nobles-col">
+              ${p.nobles.map(n => `
+                <div class="opp-noble-tile" title="Bangsawan: ${n.name} (+3 Poin)">
+                  ${nobleIllustrationSVG(n)}
+                  <span class="noble-pts-badge" style="font-size:0.65rem; padding:1px 3px;">+3</span>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
         return `
-          <div class="opp-card ${isTurn ? 'active-turn' : ''} ${!p.connected ? 'offline' : ''} ${p.surrendered ? 'surrendered' : ''}">
-            <div style="display:flex; flex-direction:column; align-items:center; min-width:54px;">
-              <div style="font-size:1.3rem; line-height:1;">${p.avatar}</div>
-              <strong style="font-size:0.74rem; margin-top:2px;">${p.name}</strong>
-              <span style="color:var(--gold-bright); font-weight:900; font-size:0.78rem;">${p.points} Poin</span>
+          <div id="opp-card-${p.sessionId}" class="opp-card ${isTurn ? 'active-turn' : ''} ${!p.connected ? 'offline' : ''} ${p.surrendered ? 'surrendered' : ''}">
+            <div style="display:flex; flex-direction:column; align-items:center; min-width:58px;">
+              <div style="font-size:1.45rem; line-height:1;">${p.avatar}</div>
+              <strong style="font-size:0.78rem; margin-top:2px;">${p.name}</strong>
+              <span style="color:var(--gold-bright); font-weight:900; font-size:0.84rem;">${p.points} Poin</span>
               ${p.surrendered ? '<span style="font-size:0.62rem; color:#fca5a5;">🏳️ Surrender</span>' : ''}
             </div>
+            ${oppNoblesHTML}
             <div class="opp-tableau">
               ${renderOpponentTableau(p)}
             </div>
@@ -1490,7 +1883,7 @@
       <div class="noble-slot" title="${n.name}">
         <div class="noble-tile-inner">
           ${nobleIllustrationSVG(n)}
-          <div class="noble-pts">${n.points}</div>
+          <div class="noble-pts">+${n.points}</div>
           <div class="noble-reqs">
             ${Object.entries(n.req).map(([c, amt]) => `<span class="noble-req-pill c-${c}">${amt}</span>`).join('')}
           </div>
@@ -1498,7 +1891,6 @@
       </div>
     `).join('');
 
-    // Render 3 Tier Kartu dengan Cost Breakdown Tooltip saat Hover
     [3, 2, 1].forEach(tier => {
       const row = document.getElementById(`tier-row-${tier}`);
       const deckCount = g.deckCounts[tier];
@@ -1517,7 +1909,6 @@
         const affordable = isMyTurn && !isBookingMode && breakdown.affordable;
         const bookingTargetClass = (isMyTurn && isBookingMode) ? 'booking-target' : '';
 
-        // Bangun tampilan rincian kekurangan token saat kartu di-hover
         const missingEntries = Object.entries(breakdown.missing);
         let hoverOverlayHTML = '';
         if (!isBookingMode) {
@@ -1566,10 +1957,22 @@
       row.innerHTML = deckHTML + cardsHTML;
     });
 
-    // ================= RENDER PLAYER MAT (KARTU + KOIN BERTUMPUK) =================
+    // ================= RENDER PLAYER MAT =================
     document.getElementById('my-name-label').textContent = `${me.avatar} ${me.name}${me.surrendered ? ' (Surrender)' : ''}`;
     document.getElementById('my-points').textContent = me.points;
-    document.getElementById('my-nobles-count').textContent = `👑 ${me.nobles.length} Bangsawan`;
+    document.getElementById('my-nobles-count').textContent = `👑 Bangsawan (${me.nobles.length}):`;
+
+    const myNoblesStrip = document.getElementById('my-owned-nobles-strip');
+    if (me.nobles.length === 0) {
+      myNoblesStrip.innerHTML = `<span style="font-size:0.66rem; color:rgba(255,255,255,0.28); font-style:italic;">Belum ada</span>`;
+    } else {
+      myNoblesStrip.innerHTML = me.nobles.map(n => `
+        <div class="owned-noble-card" title="${n.name} (+${n.points} Poin)">
+          ${nobleIllustrationSVG(n)}
+          <span class="noble-pts-badge" style="font-size:0.78rem; padding:1px 5px;">+${n.points}</span>
+        </div>
+      `).join('');
+    }
 
     const totalMyTokens = Object.values(me.tokens).reduce((a, b) => a + b, 0);
     document.getElementById('my-token-total').textContent = totalMyTokens;
@@ -1636,7 +2039,6 @@
       `;
     }).join('');
 
-    // Render Kartu Booking (Reserved)
     document.getElementById('my-res-count').textContent = me.reserved.length;
     document.getElementById('my-reserved-hand').innerHTML = me.reserved.map(rc => {
       const breakdown = getMissingBreakdown(me, rc);
@@ -1665,7 +2067,6 @@
     handleSpecialPhases(room, me, activePlayer);
   }
 
-  // ================= PLAYER ACTIONS (REAL-LIFE GOLD BOOKING) =================
   function selectBankGem(color) {
     if (!currentRoom || currentRoom.game.phase !== 'ACTION') return;
     const active = currentRoom.players[currentRoom.game.turnIndex];
@@ -1676,7 +2077,7 @@
 
     if (color === 'gold') {
       if (!isBookingMode && me.reserved.length >= 3) {
-        return alert('Kartu booking sudah maksimal (3 kartu).');
+        return showWittyAlert('🚫 Brankas booking sudah penuh (maksimal 3 kartu)!');
       }
       draftGems = {};
       isBookingMode = !isBookingMode;
@@ -1789,6 +2190,28 @@
     });
   }
 
+  function getPlayerWittyTitle(p, rankIdx, allPlayers) {
+    if (p.surrendered) return '🏳️ Ksatria Bendera Putih';
+    if (rankIdx === 0) return '👑 Sultan Permata Sejati';
+
+    const maxReserved = Math.max(...allPlayers.map(x => x.stats?.reservedTimes || 0));
+    const maxTokensTaken = Math.max(...allPlayers.map(x => x.stats?.tokensTakenTotal || 0));
+
+    if ((p.stats?.reservedTimes || 0) >= 2 && (p.stats?.reservedTimes || 0) === maxReserved) {
+      return '🕵️ Spesialis Tukang Tikung';
+    }
+    if ((p.stats?.tokensTakenTotal || 0) === maxTokensTaken && maxTokensTaken > 0) {
+      return '🏦 Tengkulak Koin Bank';
+    }
+    if (p.nobles.length > 0) {
+      return '🎩 Kesayangan Bangsawan';
+    }
+    if (p.cards.length >= 6) {
+      return '⚡ Juragan Diskon';
+    }
+    return '🎲 Pedagang Hoki-Hokian';
+  }
+
   let discardSelection = { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 };
   function handleSpecialPhases(room, me, activePlayer) {
     const g = room.game;
@@ -1845,8 +2268,11 @@
         ${reasonHTML}
         <div style="margin-bottom:16px;">
           ${sorted.map((p, i) => `
-            <div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.1); ${p.surrendered ? 'opacity:0.55;' : ''}">
-              <span>#${i + 1} ${p.avatar} ${p.name} ${p.surrendered ? '(Surrender)' : ''}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 8px; border-bottom:1px solid rgba(255,255,255,0.1); ${p.surrendered ? 'opacity:0.55;' : ''}">
+              <div style="text-align:left;">
+                <div><strong>#${i + 1} ${p.avatar} ${p.name}</strong></div>
+                <div class="title-tag">${getPlayerWittyTitle(p, i, sorted)}</div>
+              </div>
               <strong>${p.points} Poin (${p.cards.length} kartu)</strong>
             </div>
           `).join('')}
