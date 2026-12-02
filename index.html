@@ -30,6 +30,54 @@
       flex-direction: column;
     }
 
+    /* ================= WATERMARK "made by rey" ================= */
+    .rey-watermark {
+      position: fixed;
+      bottom: 8px;
+      right: 14px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      color: rgba(255, 224, 158, 0.42);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      z-index: 85;
+    }
+
+    /* ================= WITTY GAME ALERT BANNER ================= */
+    .witty-alert-stack {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 95;
+      pointer-events: none;
+    }
+    .witty-toast {
+      background: linear-gradient(135deg, rgba(28, 19, 13, 0.96), rgba(14, 9, 6, 0.98));
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85), 0 0 16px rgba(229, 184, 105, 0.35);
+      animation: wittySlideIn 3.8s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+      white-space: nowrap;
+    }
+    @keyframes wittySlideIn {
+      0%   { opacity: 0; transform: translateY(-16px) scale(0.92); }
+      12%  { opacity: 1; transform: translateY(0) scale(1.03); }
+      20%  { transform: translateY(0) scale(1); }
+      82%  { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-14px); }
+    }
+
     /* ================= LOBBY & PARTY SCREEN ================= */
     #lobby-screen {
       flex: 1;
@@ -181,7 +229,7 @@
 
     .top-hud {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 14px;
+      padding: 7px 14px;
       background: rgba(12, 8, 6, 0.96);
       border-bottom: 1px solid var(--border-gold);
       z-index: 30;
@@ -197,81 +245,101 @@
       animation: turnFlash 0.8s ease;
     }
 
-    /* ================= OPPONENTS TACTILE TABLEAU (MATCHING PLAYER UI) ================= */
-    .opponents-strip { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+    /* ================= OPPONENTS TACTILE TABLEAU (ENLARGED & CLEAR) ================= */
+    .opponents-strip { display: flex; gap: 14px; flex-wrap: wrap; align-items: stretch; }
     .opp-card {
-      display: flex; align-items: center; gap: 9px;
-      padding: 5px 10px; border-radius: 11px;
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
-      font-size: 0.78rem; transition: 0.2s;
+      display: flex; align-items: center; gap: 12px;
+      padding: 7px 13px; border-radius: 13px;
+      background: rgba(255,255,255,0.045); border: 1.5px solid rgba(255,255,255,0.14);
+      font-size: 0.82rem; transition: 0.2s;
     }
     .opp-card.active-turn {
       border-color: var(--gold-bright);
-      box-shadow: 0 0 14px rgba(229, 184, 105, 0.35);
-      background: rgba(229, 184, 105, 0.12);
+      box-shadow: 0 0 18px rgba(229, 184, 105, 0.42);
+      background: rgba(229, 184, 105, 0.14);
     }
     .opp-card.offline, .opp-card.surrendered { opacity: 0.42; }
 
+    .opp-nobles-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+    .opp-noble-tile {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1.5px solid var(--gold);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 2px 3px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+
     .opp-tableau {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       align-items: flex-end;
     }
     .opp-col {
-      width: 22px;
+      width: 30px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
     }
     .opp-card-stack {
-      width: 20px;
+      width: 28px;
       position: relative;
     }
     .opp-mini-card {
-      width: 20px;
-      height: 26px;
-      border-radius: 4px;
-      border: 1px solid rgba(255,255,255,0.75);
+      width: 28px;
+      height: 36px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255,255,255,0.8);
       position: absolute;
       left: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.85);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.9);
     }
     .opp-empty-card {
-      width: 20px;
-      height: 26px;
-      border-radius: 4px;
-      border: 1px dashed rgba(255,255,255,0.16);
-      background: rgba(0,0,0,0.22);
+      width: 28px;
+      height: 36px;
+      border-radius: 5px;
+      border: 1px dashed rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.28);
     }
 
     .opp-coin-wrap {
-      width: 20px;
-      height: 20px;
+      width: 28px;
+      height: 28px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .opp-empty-coin {
-      width: 17px;
-      height: 17px;
+      width: 23px;
+      height: 23px;
       border-radius: 50%;
-      border: 1px dashed rgba(255,255,255,0.15);
+      border: 1px dashed rgba(255,255,255,0.18);
     }
     .opp-coin-disc {
-      width: 19px;
-      height: 19px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      border: 1.5px dashed rgba(255,255,255,0.75);
-      box-shadow: 0 2px 0 #120b08, 0 3px 5px rgba(0,0,0,0.8);
+      border: 2px dashed rgba(255,255,255,0.8);
+      box-shadow: 0 2px 0 #120b08, 0 4px 6px rgba(0,0,0,0.85);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.64rem;
+      font-size: 0.78rem;
       font-weight: 900;
       position: relative;
     }
@@ -550,7 +618,7 @@
     .mini-act-btn:hover { filter: brightness(1.12); transform: scale(1.03); }
     .act-buy { background: #22c55e; color: #052e16; border-color: #86efac; }
 
-    /* ================= BOTTOM REAL-LIFE PLAYER MAT (UNIFIED STACKS) ================= */
+    /* ================= BOTTOM REAL-LIFE PLAYER MAT (UNIFIED STACKS + OWNED NOBLES) ================= */
     .player-dock {
       background: linear-gradient(0deg, #0b0705 0%, rgba(24, 16, 11, 0.98) 100%);
       border-top: 2px solid var(--gold-dim);
@@ -568,11 +636,37 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-width: 140px;
+      min-width: 155px;
       padding: 9px 13px;
       background: rgba(255,255,255,0.03);
       border: 1px solid rgba(229, 184, 105, 0.22);
       border-radius: 12px;
+    }
+
+    /* Kartu Bangsawan yang Sudah Dimiliki */
+    .my-owned-nobles-strip {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .owned-noble-card {
+      width: 44px;
+      height: 44px;
+      border-radius: 7px;
+      border: 1.5px solid var(--gold-bright);
+      position: relative;
+      overflow: hidden;
+      padding: 3px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.85), 0 0 8px rgba(229, 184, 105, 0.35);
+      transition: transform 0.16s ease;
+    }
+    .owned-noble-card:hover {
+      transform: translateY(-5px) scale(1.22);
+      z-index: 40;
     }
 
     .player-unified-tableau {
@@ -728,7 +822,7 @@
     .emote-btn:hover { background: rgba(229, 184, 105, 0.25); }
 
     .floating-emote-pop {
-      position: fixed; top: 76px; right: 24px;
+      position: fixed; top: 82px; right: 24px;
       background: rgba(20, 14, 10, 0.92); border: 1px solid var(--gold);
       padding: 8px 14px; border-radius: 12px; font-size: 1.05rem;
       animation: popFade 2.4s forwards; z-index: 90;
@@ -738,6 +832,41 @@
       15% { opacity: 1; transform: translateY(0); }
       85% { opacity: 1; }
       100% { opacity: 0; transform: translateY(-15px); }
+    }
+
+    /* ================= FLYING ANIMATION LAYER ================= */
+    #flying-fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+    }
+    .flying-token-fx {
+      position: fixed;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px dashed rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.85), 0 0 18px rgba(255,224,158,0.65);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s ease;
+    }
+    .flying-card-fx {
+      position: fixed;
+      width: 78px;
+      aspect-ratio: 57 / 89;
+      border-radius: 10px;
+      border: 2px solid var(--gold-bright);
+      background: #1c1613;
+      overflow: hidden;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.9), 0 0 24px rgba(255,224,158,0.75);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.78s ease;
     }
 
     .modal-backdrop {
@@ -752,6 +881,15 @@
   </style>
 </head>
 <body>
+
+  <!-- Watermark -->
+  <div class="rey-watermark">made by rey</div>
+
+  <!-- Witty Alert Container -->
+  <div class="witty-alert-stack" id="witty-alert-stack"></div>
+
+  <!-- Flying Animation Layer -->
+  <div id="flying-fx-layer"></div>
 
   <!-- ================= LOBBY SCREEN ================= -->
   <div id="lobby-screen">
@@ -870,14 +1008,15 @@
     </div>
 
     <!-- Bottom Real-Life Player Mat -->
-    <div class="player-dock">
+    <div class="player-dock" id="my-player-dock">
       <div class="player-identity-box">
         <div style="font-size:0.82rem; color:var(--text-main); font-weight:700;" id="my-name-label">Kamu</div>
         <div style="font-family:Georgia,serif; font-size:1.55rem; font-weight:900; color:var(--gold-bright); line-height:1.1; margin:3px 0;">
           <span id="my-points">0</span> <span style="font-size:0.75rem; font-weight:400;">Poin</span>
         </div>
-        <div style="font-size:0.72rem; color:var(--text-muted);" id="my-nobles-count">👑 0 Bangsawan</div>
         <div style="font-size:0.72rem; color:var(--gold); margin-top:2px;">🪙 Total Koin: <strong id="my-token-total">0</strong>/10</div>
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;" id="my-nobles-count">👑 Bangsawan (0):</div>
+        <div class="my-owned-nobles-strip" id="my-owned-nobles-strip"></div>
       </div>
 
       <div class="player-unified-tableau" id="my-unified-tableau"></div>
@@ -897,7 +1036,7 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://relative-girls-grams-principle.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const BACKEND_URL = "https://expressions-thinking-municipality-friends.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
 
@@ -939,6 +1078,7 @@
 
   let selectedAvatar = '👑';
   let currentRoom = null;
+  let prevRoom = null;
   let draftGems = {};
   let isBookingMode = false;
   let wasMyTurn = false;
@@ -960,10 +1100,182 @@
     } catch (e) {}
   }
 
-  // Lonceng dua nada khusus saat giliran pemain tiba
   function playTurnNotification() {
-    playChime(587.33, 0.14); // D5
-    setTimeout(() => playChime(880, 0.22), 130); // A5
+    playChime(587.33, 0.14);
+    setTimeout(() => playChime(880, 0.22), 130);
+  }
+
+  // ================= WITTY ALERTS SYSTEM =================
+  function showWittyAlert(text) {
+    const stack = document.getElementById('witty-alert-stack');
+    if (!stack) return;
+    if (stack.children.length >= 2) {
+      stack.firstElementChild.remove();
+    }
+    const toast = document.createElement('div');
+    toast.className = 'witty-toast';
+    toast.textContent = text;
+    stack.appendChild(toast);
+    setTimeout(() => toast.remove(), 3800);
+  }
+
+  function evaluateWittyEvents(oldRoom, newRoom) {
+    if (!oldRoom || !oldRoom.game || !newRoom.game) return;
+    if (oldRoom.code !== newRoom.code) return;
+
+    const oldG = oldRoom.game;
+    const newG = newRoom.game;
+
+    // Deteksi ronde akhir baru terpicu
+    if (!oldG.finalRoundTriggered && newG.finalRoundTriggered) {
+      const leader = newRoom.players.find(p => p.points >= 15);
+      showWittyAlert(`🚨 ${leader ? leader.name : 'Seseorang'} tembus 15 poin! Ronde terakhir, jangan panik!`);
+      return;
+    }
+
+    for (const np of newRoom.players) {
+      const op = oldRoom.players.find(x => x.sessionId === np.sessionId);
+      if (!op) continue;
+
+      // 1. Pemain baru saja Surrender
+      if (!op.surrendered && np.surrendered) {
+        showWittyAlert(`🏳️ ${np.name} kibarkan bendera putih! Koinnya langsung disita bank.`);
+        continue;
+      }
+
+      // 2. Pemain dapat Bangsawan
+      if (np.nobles.length > op.nobles.length) {
+        const latestNoble = np.nobles[np.nobles.length - 1];
+        showWittyAlert(`👑 Bangsawan ${latestNoble.name} kepincut sama ${np.name}! Auto +3 poin!`);
+        continue;
+      }
+
+      // 3. Pemain membeli kartu baru
+      if (np.cards.length > op.cards.length) {
+        const bought = np.cards[np.cards.length - 1];
+        const oldTokenSum = Object.values(op.tokens).reduce((a, b) => a + b, 0);
+        const newTokenSum = Object.values(np.tokens).reduce((a, b) => a + b, 0);
+
+        if (bought.points >= 4) {
+          showWittyAlert(`💎 Sultan ${np.name} borong kartu sultan (+${bought.points} poin)! Dompet lawan bergetar.`);
+        } else if (oldTokenSum === newTokenSum) {
+          showWittyAlert(`🤑 ${np.name} beli kartu GRATIS modal diskon! Kasir bank menangis.`);
+        } else if (np.points >= 12 && op.points < 12) {
+          showWittyAlert(`🔥 ${np.name} udah ${np.points} poin! Hati-hati ditikung di tikungan terakhir!`);
+        }
+        continue;
+      }
+
+      // 4. Pemain mem-booking kartu
+      if (np.reservedCount > op.reservedCount) {
+        showWittyAlert(`🕵️ ${np.name} diam-diam mengamankan kartu ke brankas (+1 Emas)!`);
+        continue;
+      }
+
+      // 5. Pemain menimbun 10 koin atau kelebihan token
+      const oldTotal = Object.values(op.tokens).reduce((a, b) => a + b, 0);
+      const newTotal = Object.values(np.tokens).reduce((a, b) => a + b, 0);
+      if (newTotal > 10 && oldTotal <= 10) {
+        showWittyAlert(`💰 ${np.name} rakus banget ambil koin sampai meluber (>10)! Balikin woy!`);
+      } else if (newTotal === 10 && oldTotal < 10) {
+        showWittyAlert(`🏦 ${np.name} menimbun 10 koin penuh! Udah kayak tengkulak permata.`);
+      }
+    }
+  }
+
+  // ================= FLYING CARD & TOKEN ANIMATIONS =================
+  function animateFlyingObjects(oldRoom, newRoom) {
+    if (!oldRoom || !oldRoom.game || !newRoom.game) return;
+    if (oldRoom.code !== newRoom.code) return;
+
+    const fxLayer = document.getElementById('flying-fx-layer');
+    if (!fxLayer) return;
+
+    for (const np of newRoom.players) {
+      const op = oldRoom.players.find(x => x.sessionId === np.sessionId);
+      if (!op) continue;
+
+      const isMe = np.sessionId === sessionId;
+      const targetEl = isMe
+        ? document.getElementById('my-player-dock')
+        : document.getElementById(`opp-card-${np.sessionId}`);
+
+      if (!targetEl) continue;
+      const targetRect = targetEl.getBoundingClientRect();
+      const destX = targetRect.left + targetRect.width * 0.45;
+      const destY = targetRect.top + targetRect.height * 0.4;
+
+      // 1. Cek kenaikan token (ambil koin dari bank)
+      let delayIdx = 0;
+      for (const color of ALL_GEMS) {
+        const diff = (np.tokens[color] || 0) - (op.tokens[color] || 0);
+        if (diff > 0) {
+          const bankSlot = document.getElementById(`bank-slot-${color}`);
+          if (!bankSlot) continue;
+          const srcRect = bankSlot.getBoundingClientRect();
+          const countToFly = Math.min(diff, 2);
+
+          for (let i = 0; i < countToFly; i++) {
+            const chip = document.createElement('div');
+            chip.className = `flying-token-fx c-${color}`;
+            chip.innerHTML = gemSVG(color, 22);
+            chip.style.left = `${srcRect.left + 4}px`;
+            chip.style.top = `${srcRect.top + 4}px`;
+            fxLayer.appendChild(chip);
+
+            const dx = destX - srcRect.left + (i * 14 - 7);
+            const dy = destY - srcRect.top;
+
+            setTimeout(() => {
+              requestAnimationFrame(() => {
+                chip.style.transform = `translate(${dx}px, ${dy}px) scale(0.55) rotate(220deg)`;
+                chip.style.opacity = '0.15';
+              });
+            }, delayIdx * 90);
+            delayIdx++;
+            setTimeout(() => chip.remove(), 850 + delayIdx * 90);
+          }
+        }
+      }
+
+      // 2. Cek kartu baru dibeli atau di-booking
+      let flownCard = null;
+      if (np.cards.length > op.cards.length) {
+        flownCard = np.cards[np.cards.length - 1];
+      } else if (np.reservedCount > op.reservedCount) {
+        flownCard = { tier: 2, bonus: 'gold', points: '🔒' };
+      }
+
+      if (flownCard) {
+        const marketEl = document.querySelector('.market-area');
+        if (marketEl) {
+          const mRect = marketEl.getBoundingClientRect();
+          const startX = mRect.left + mRect.width * 0.48;
+          const startY = mRect.top + mRect.height * 0.48;
+
+          const cardEl = document.createElement('div');
+          cardEl.className = 'flying-card-fx';
+          cardEl.innerHTML = `
+            ${flownCard.bonus !== 'gold' ? cardIllustrationSVG(flownCard) : ''}
+            <div class="card-top-bar">
+              <span class="card-points">${flownCard.points || ''}</span>
+              <span>${gemSVG(flownCard.bonus, 16)}</span>
+            </div>
+          `;
+          cardEl.style.left = `${startX}px`;
+          cardEl.style.top = `${startY}px`;
+          fxLayer.appendChild(cardEl);
+
+          const dx = destX - startX;
+          const dy = destY - startY;
+          requestAnimationFrame(() => {
+            cardEl.style.transform = `translate(${dx}px, ${dy}px) scale(0.5) rotate(-14deg)`;
+            cardEl.style.opacity = '0.2';
+          });
+          setTimeout(() => cardEl.remove(), 820);
+        }
+      }
+    }
   }
 
   function gemSVG(color, size = 22) {
@@ -1188,7 +1500,6 @@
   }
   function sendEmote(emote) { socket.emit('room:emote', { emote }); }
 
-  // ================= SURRENDER, FORCE END, LEAVE & REMATCH =================
   function confirmSurrender() {
     if (!currentRoom || currentRoom.game?.phase === 'GAME_OVER') return;
     const me = currentRoom.players.find(p => p.sessionId === sessionId);
@@ -1202,7 +1513,7 @@
 
   function confirmForceEnd() {
     if (!currentRoom || currentRoom.hostSessionId !== sessionId) return;
-    if (confirm('Akhiri pertandingan sekarang untuk semua pemain? (Setelahnya kamu bisa memilih Main Lagi atau Keluar Room)')) {
+    if (confirm('Akhiri pertandingan sekarang untuk semua pemain?')) {
       socket.emit('game:forceEnd', (res) => {
         if (res && !res.ok) alert(res.error);
       });
@@ -1219,6 +1530,7 @@
     socket.emit('room:leave', () => {
       localStorage.removeItem('splendor_room_code');
       currentRoom = null;
+      prevRoom = null;
       wasMyTurn = false;
       document.getElementById('action-modal').style.display = 'none';
       document.getElementById('game-screen').style.display = 'none';
@@ -1231,19 +1543,32 @@
   function restartMatch() {
     socket.emit('room:restart', (res) => {
       if (res && !res.ok) alert(res.error);
-      else playChime(660, 0.16);
+      else {
+        playChime(660, 0.16);
+        showWittyAlert('🔄 Ronde baru dimulai! Semoga hoki tidak ampas lagi.');
+      }
     });
   }
 
   socket.on('room:update', (room) => {
+    const oldSnapshot = currentRoom;
     currentRoom = room;
     isBookingMode = false;
     draftGems = {};
+
     if (room.status === 'lobby') {
       wasMyTurn = false;
+      prevRoom = null;
       renderLobby(room);
     } else {
       renderGame(room);
+      if (oldSnapshot && oldSnapshot.status === 'playing') {
+        animateFlyingObjects(oldSnapshot, room);
+        evaluateWittyEvents(oldSnapshot, room);
+      } else if ((!oldSnapshot || oldSnapshot.status === 'lobby') && room.status === 'playing') {
+        showWittyAlert('🎲 Meja dibuka! Siapa cepat dia dapat, siapa lambat dapat ampas.');
+      }
+      prevRoom = room;
     }
   });
 
@@ -1300,7 +1625,6 @@
     return b;
   }
 
-  // Hitung rincian kekurangan biaya kartu
   function getMissingBreakdown(player, card) {
     const bonuses = getBonuses(player);
     const missing = {};
@@ -1339,7 +1663,8 @@
       const isGold = color === 'gold';
       const goldActiveClass = (isGold && isBookingMode) ? 'gold-booking-active' : '';
       return `
-        <div class="gem-slot ${count === 0 ? 'empty' : ''} ${isGold ? 'is-gold' : ''} ${drafted > 0 ? 'selected-draft' : ''} ${goldActiveClass}"
+        <div id="bank-slot-${color}"
+             class="gem-slot ${count === 0 ? 'empty' : ''} ${isGold ? 'is-gold' : ''} ${drafted > 0 ? 'selected-draft' : ''} ${goldActiveClass}"
              onclick="selectBankGem('${color}')"
              title="${isGold ? 'Klik token Emas untuk mode Booking kartu' : 'Ambil token ' + color}">
           <div class="gem-chip-inner c-${color}">
@@ -1393,24 +1718,24 @@
           topCardHTML = `<div class="opp-empty-card"></div>`;
         } else {
           const vis = Math.min(group.length, 4);
-          const stackH = 26 + (vis - 1) * 5;
+          const stackH = 36 + (vis - 1) * 6;
           let cardsStr = '';
           for (let i = 0; i < vis; i++) {
-            cardsStr += `<div class="opp-mini-card c-${color}" style="top: ${i * 5}px; z-index: ${i + 1};">
-              ${i === vis - 1 ? `<span style="font-size:0.62rem; font-weight:900;">${group.length}</span>` : ''}
+            cardsStr += `<div class="opp-mini-card c-${color}" style="top: ${i * 6}px; z-index: ${i + 1};">
+              ${i === vis - 1 ? `<span style="font-size:0.74rem; font-weight:900;">${group.length}</span>` : ''}
             </div>`;
           }
           topCardHTML = `<div class="opp-card-stack" style="height: ${stackH}px;">${cardsStr}</div>`;
         }
       } else {
-        topCardHTML = `<div class="opp-empty-card" style="border-color:rgba(253,224,71,0.4); display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:#fde047;" title="Kartu Booking Lawan">📜${opp.reservedCount}</div>`;
+        topCardHTML = `<div class="opp-empty-card" style="border-color:rgba(253,224,71,0.45); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:800; color:#fde047;" title="Kartu Booking Lawan">📜${opp.reservedCount}</div>`;
       }
 
       let bottomCoinHTML = '';
       if (tokenQty <= 0) {
         bottomCoinHTML = `<div class="opp-coin-wrap"><div class="opp-empty-coin"></div></div>`;
       } else {
-        const shadowStack = tokenQty > 1 ? `box-shadow: 0 3px 0 #120b08, 0 5px 0 rgba(255,255,255,0.28), 0 6px 8px #000;` : '';
+        const shadowStack = tokenQty > 1 ? `box-shadow: 0 3px 0 #120b08, 0 6px 0 rgba(255,255,255,0.32), 0 8px 10px #000;` : '';
         bottomCoinHTML = `
           <div class="opp-coin-wrap">
             <div class="opp-coin-disc c-${color}" style="${shadowStack}">
@@ -1438,7 +1763,6 @@
     const activePlayer = room.players[g.turnIndex];
     const isMyTurn = activePlayer.sessionId === sessionId && g.phase === 'ACTION' && !me.surrendered;
 
-    // Bunyi lonceng notifikasi saat giliran berpindah ke kamu
     if (isMyTurn && !wasMyTurn) {
       playTurnNotification();
       const banner = document.getElementById('turn-banner');
@@ -1448,7 +1772,6 @@
     }
     wasMyTurn = isMyTurn;
 
-    // Kontrol HUD Host & Surrender
     document.getElementById('btn-host-end').style.display = (me.isHost && g.phase !== 'GAME_OVER') ? 'inline-block' : 'none';
     document.getElementById('btn-surrender').style.display = (!me.surrendered && g.phase !== 'GAME_OVER') ? 'inline-block' : 'none';
 
@@ -1462,19 +1785,32 @@
             ? (isBookingMode ? '🪙 PILIH KARTU UNTUK BOOKING!' : '✨ GILIRAN KAMU!')
             : `⏳ Giliran ${activePlayer.name}...`;
 
+    // Render Lawan + Kartu Bangsawan yang Sudah Didapat Lawan
     const oppStrip = document.getElementById('opponents-strip');
     oppStrip.innerHTML = room.players
       .filter(p => p.sessionId !== sessionId)
       .map(p => {
         const isTurn = activePlayer.sessionId === p.sessionId && g.phase !== 'GAME_OVER';
+        const oppNoblesHTML = p.nobles.length > 0
+          ? `<div class="opp-nobles-col">
+              ${p.nobles.map(n => `
+                <div class="opp-noble-tile" title="Bangsawan: ${n.name} (+3 Poin)">
+                  ${nobleIllustrationSVG(n)}
+                  <span style="font-family:Georgia,serif; font-size:0.65rem; font-weight:900; color:var(--gold-bright); z-index:2; text-shadow:0 1px 2px #000;">+3</span>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
         return `
-          <div class="opp-card ${isTurn ? 'active-turn' : ''} ${!p.connected ? 'offline' : ''} ${p.surrendered ? 'surrendered' : ''}">
-            <div style="display:flex; flex-direction:column; align-items:center; min-width:54px;">
-              <div style="font-size:1.3rem; line-height:1;">${p.avatar}</div>
-              <strong style="font-size:0.74rem; margin-top:2px;">${p.name}</strong>
-              <span style="color:var(--gold-bright); font-weight:900; font-size:0.78rem;">${p.points} Poin</span>
+          <div id="opp-card-${p.sessionId}" class="opp-card ${isTurn ? 'active-turn' : ''} ${!p.connected ? 'offline' : ''} ${p.surrendered ? 'surrendered' : ''}">
+            <div style="display:flex; flex-direction:column; align-items:center; min-width:58px;">
+              <div style="font-size:1.45rem; line-height:1;">${p.avatar}</div>
+              <strong style="font-size:0.78rem; margin-top:2px;">${p.name}</strong>
+              <span style="color:var(--gold-bright); font-weight:900; font-size:0.84rem;">${p.points} Poin</span>
               ${p.surrendered ? '<span style="font-size:0.62rem; color:#fca5a5;">🏳️ Surrender</span>' : ''}
             </div>
+            ${oppNoblesHTML}
             <div class="opp-tableau">
               ${renderOpponentTableau(p)}
             </div>
@@ -1498,7 +1834,6 @@
       </div>
     `).join('');
 
-    // Render 3 Tier Kartu dengan Cost Breakdown Tooltip saat Hover
     [3, 2, 1].forEach(tier => {
       const row = document.getElementById(`tier-row-${tier}`);
       const deckCount = g.deckCounts[tier];
@@ -1517,7 +1852,6 @@
         const affordable = isMyTurn && !isBookingMode && breakdown.affordable;
         const bookingTargetClass = (isMyTurn && isBookingMode) ? 'booking-target' : '';
 
-        // Bangun tampilan rincian kekurangan token saat kartu di-hover
         const missingEntries = Object.entries(breakdown.missing);
         let hoverOverlayHTML = '';
         if (!isBookingMode) {
@@ -1566,10 +1900,22 @@
       row.innerHTML = deckHTML + cardsHTML;
     });
 
-    // ================= RENDER PLAYER MAT (KARTU + KOIN BERTUMPUK) =================
+    // ================= RENDER PLAYER MAT (KARTU + KOIN + BANGSAWAN DIMILIKI) =================
     document.getElementById('my-name-label').textContent = `${me.avatar} ${me.name}${me.surrendered ? ' (Surrender)' : ''}`;
     document.getElementById('my-points').textContent = me.points;
-    document.getElementById('my-nobles-count').textContent = `👑 ${me.nobles.length} Bangsawan`;
+    document.getElementById('my-nobles-count').textContent = `👑 Bangsawan (${me.nobles.length}):`;
+
+    const myNoblesStrip = document.getElementById('my-owned-nobles-strip');
+    if (me.nobles.length === 0) {
+      myNoblesStrip.innerHTML = `<span style="font-size:0.66rem; color:rgba(255,255,255,0.28); font-style:italic;">Belum ada</span>`;
+    } else {
+      myNoblesStrip.innerHTML = me.nobles.map(n => `
+        <div class="owned-noble-card" title="${n.name} (+${n.points} Poin)">
+          ${nobleIllustrationSVG(n)}
+          <span style="font-family:Georgia,serif; font-size:0.78rem; font-weight:900; color:var(--gold-bright); z-index:2; text-shadow:0 1px 3px #000;">+${n.points}</span>
+        </div>
+      `).join('');
+    }
 
     const totalMyTokens = Object.values(me.tokens).reduce((a, b) => a + b, 0);
     document.getElementById('my-token-total').textContent = totalMyTokens;
@@ -1636,7 +1982,6 @@
       `;
     }).join('');
 
-    // Render Kartu Booking (Reserved)
     document.getElementById('my-res-count').textContent = me.reserved.length;
     document.getElementById('my-reserved-hand').innerHTML = me.reserved.map(rc => {
       const breakdown = getMissingBreakdown(me, rc);
@@ -1676,7 +2021,7 @@
 
     if (color === 'gold') {
       if (!isBookingMode && me.reserved.length >= 3) {
-        return alert('Kartu booking sudah maksimal (3 kartu).');
+        return showWittyAlert('🚫 Brankas booking sudah penuh (maksimal 3 kartu)!');
       }
       draftGems = {};
       isBookingMode = !isBookingMode;
