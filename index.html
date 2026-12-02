@@ -684,10 +684,25 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 22%;
       z-index: 1;
       pointer-events: none;
       filter: contrast(1.08) saturate(1.12);
     }
+
+    .card-tint-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: 0.34;
+    }
+    .tint-white { background: linear-gradient(180deg, rgba(226,232,240,0.2), rgba(30,41,59,0.75)); }
+    .tint-blue  { background: linear-gradient(180deg, rgba(59,130,246,0.25), rgba(15,23,42,0.85)); }
+    .tint-green { background: linear-gradient(180deg, rgba(16,185,129,0.25), rgba(5,46,22,0.85)); }
+    .tint-red   { background: linear-gradient(180deg, rgba(239,68,68,0.25), rgba(69,10,10,0.85)); }
+    .tint-black { background: linear-gradient(180deg, rgba(71,85,105,0.25), rgba(9,9,11,0.88)); }
 
     .card-costs {
       display: flex; flex-direction: column; gap: 2px;
@@ -1195,7 +1210,7 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://taste-accent-english-cities.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const BACKEND_URL = "https://thunder-marco-manchester-climate.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
 
@@ -1479,16 +1494,59 @@
     `;
   }
 
+  // ================= WIKIMEDIA COMMONS RENAISSANCE ART GALLERY =================
+  const WM = "https://commons.wikimedia.org/wiki/Special:FilePath/";
+
+  const CARD_PAINTINGS = {
+    1: [
+      WM + "The_Silver_Foundry_by_Lucas_van_Valckenborch.jpg?width=280",
+      WM + "Lucas_van_Valckenborch_-_Mountainous_Landscape_with_Mining_and_Smelting.jpg?width=280",
+      WM + "Jan_Brueghel_the_Elder_-_Mountain_Landscape_with_Travelers.jpg?width=280",
+      WM + "Roelant_Savery_-_Rocky_Landscape_with_a_Waterfall.jpg?width=280",
+      WM + "Joos_de_Momper_-_Mountainous_Landscape_with_a_River_Valley.jpg?width=280"
+    ],
+    2: [
+      WM + "Claude_Lorrain_-_Seaport_at_Sunset_-_Google_Art_Project.jpg?width=280",
+      WM + "Claude_Lorrain_-_The_Embarkation_of_the_Queen_of_Sheba.jpg?width=280",
+      WM + "Hendrick_Cornelisz._Vroom_-_Dutch_Ships_in_a_Fresh_Breeze.jpg?width=280",
+      WM + "Pieter_Bruegel_the_Elder_-_The_Harvesters_-_Google_Art_Project.jpg?width=280",
+      WM + "Quentin_Massys_-_The_Moneylender_and_his_Wife_-_WGA14231.jpg?width=280"
+    ],
+    3: [
+      WM + "Canaletto_-_The_Piazza_San_Marco_in_Venice.jpg?width=280",
+      WM + "Giovanni_Paolo_Pannini_-_Interior_of_St._Peter's,_Rome.jpg?width=280",
+      WM + "Paolo_Veronese_-_The_Wedding_at_Cana_-_Louvre.jpg?width=280",
+      WM + "Hendrick_van_Steenwijk_the_Younger_-_Gothic_Church_Interior.jpg?width=280",
+      WM + "Lucas_van_Valckenborch_-_View_of_Antwerp_with_the_Frozen_Scheldt.jpg?width=280"
+    ]
+  };
+
+  const NOBLE_PORTRAITS = {
+    n1:  WM + "Isabel_la_Cat%C3%B3lica-2.jpg?width=240",
+    n2:  WM + "Titian_-_Portrait_of_Charles_V_Seated_-_WGA22964.jpg?width=240",
+    n3:  WM + "Emperor_Suleyman.jpg?width=240",
+    n4:  WM + "Catherine_de_M%C3%A9dicis_1580.jpg?width=240",
+    n5:  WM + "Workshop_of_Hans_Holbein_the_Younger_-_Portrait_of_Henry_VIII_-_Google_Art_Project.jpg?width=240",
+    n6:  WM + "Mary,_Queen_of_Scots_after_Nicholas_Hilliard.jpg?width=240",
+    n7:  WM + "Portrait_of_Niccol%C3%B2_Machiavelli_by_Santi_di_Tito.jpg?width=240",
+    n8:  WM + "Jean_Clouet_-_Portrait_of_Francis_I_of_France_-_WGA05049.jpg?width=240",
+    n9:  WM + "Anne_of_Brittany_portrait.jpg?width=240",
+    n10: WM + "Fran%C3%A7ois_Clouet_-_Portrait_of_Elisabeth_of_Austria,_Queen_of_France.jpg?width=240"
+  };
+
   function cardIllustrationSVG(card) {
     const numId = parseInt((card.id || '1').replace(/\D/g, ''), 10) || 1;
-    const variant = numId % 2;
-    const imgPath = `assets/cards/t${card.tier}_${card.bonus}_${variant}.webp`;
-    return `<img src="${imgPath}" alt="" class="card-art-bg" />`;
+    const pool = CARD_PAINTINGS[card.tier] || CARD_PAINTINGS[1];
+    const url = pool[numId % pool.length];
+    return `
+      <img src="${url}" alt="" class="card-art-bg" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+      <div class="card-tint-overlay tint-${card.bonus}"></div>
+    `;
   }
 
   function nobleIllustrationSVG(noble) {
-    const imgPath = `assets/cards/${noble.id}.webp`;
-    return `<img src="${imgPath}" alt="" class="card-art-bg" />`;
+    const url = NOBLE_PORTRAITS[noble.id] || NOBLE_PORTRAITS.n1;
+    return `<img src="${url}" alt="" class="card-art-bg" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`;
   }
 
   document.querySelectorAll('.avatar-opt').forEach(el => {
