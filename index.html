@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Splendor — Tactile Renaissance Online</title>
-  <!-- Menggunakan CDN Socket.io karena di-hosting terpisah di GitHub Pages -->
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <style>
     :root {
@@ -750,19 +749,11 @@
   </div>
 
 <script>
-  // Konfigurasi URL Backend PC Server (Cloudflare Tunnel)
-  const DEFAULT_BACKEND = 'https://powered-tubes-action-ntsc.trycloudflare.com';
-  const urlParams = new URLSearchParams(window.location.search);
-  const queryServer = urlParams.get('server');
-  if (queryServer) {
-    localStorage.setItem('splendor_backend_url', queryServer);
-  }
-  const BACKEND_URL = queryServer || localStorage.getItem('splendor_backend_url') || DEFAULT_BACKEND;
+  // Baris berikut otomatis diganti oleh splendor-server.bat setiap kali tunnel dinyalakan
+  const BACKEND_URL = "https://PLACEHOLDER.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
-  });
 
-  // Indikator status koneksi ke PC Server
   socket.on('connect', () => {
     const dot = document.getElementById('conn-dot');
     const txt = document.getElementById('conn-text');
