@@ -30,7 +30,7 @@
       flex-direction: column;
     }
 
-    /* ================= WATERMARK "made by rey" (JELAS & BEBAS TUMPANG TINDIH) ================= */
+    /* ================= WATERMARK "made by rey" ================= */
     .rey-watermark {
       position: fixed;
       bottom: 184px;
@@ -50,7 +50,7 @@
       z-index: 45;
     }
 
-    /* ================= LIVE ACTION TICKER (RIWAYAT LANGKAH) ================= */
+    /* ================= LIVE ACTION TICKER ================= */
     .action-ticker-box {
       position: fixed;
       top: 90px;
@@ -523,7 +523,7 @@
     .c-black { background: radial-gradient(circle at 30% 30%, #475569, #0f172a); color: #f8fafc; }
     .c-gold  { background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04); color: #1c1917; }
 
-    /* Center Market (Nobles DIPERBESAR + 3 Tiers) */
+    /* Center Market */
     .market-area { display: flex; flex-direction: column; gap: 10px; }
     .nobles-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 3px; }
 
@@ -617,23 +617,13 @@
       transform-origin: center center;
     }
 
-    .dev-card-inner.affordable {
-      border: 2px solid #4ade80;
-      box-shadow: 0 0 16px rgba(74, 222, 128, 0.55), 0 6px 14px rgba(0,0,0,0.7);
-    }
-
-    .card-slot.booking-target .dev-card-inner {
-      border: 2px solid #fde047;
-      box-shadow: 0 0 18px rgba(253, 224, 71, 0.7), 0 6px 14px rgba(0,0,0,0.75);
-    }
-
     /* Bingkai Ornamen Emas & Kilau Foil Kartu Boardgame */
     .dev-card-inner::before {
       content: "";
       position: absolute;
       inset: 3px;
       border-radius: 7px;
-      border: 1px solid rgba(229, 184, 105, 0.42);
+      border: 1px solid rgba(229, 184, 105, 0.45);
       pointer-events: none;
       z-index: 3;
     }
@@ -660,15 +650,14 @@
       transform: translateX(65%) rotate(12deg);
     }
 
-    .card-art-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 1;
-      pointer-events: none;
-      filter: contrast(1.08) saturate(1.12);
+    .dev-card-inner.affordable {
+      border: 2px solid #4ade80;
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.55), 0 6px 14px rgba(0,0,0,0.7);
+    }
+
+    .card-slot.booking-target .dev-card-inner {
+      border: 2px solid #fde047;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.7), 0 6px 14px rgba(0,0,0,0.75);
     }
 
     .card-slot:hover .dev-card-inner {
@@ -690,10 +679,14 @@
     }
 
     .card-art-bg {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       z-index: 1;
       pointer-events: none;
+      filter: contrast(1.08) saturate(1.12);
     }
 
     .card-costs {
@@ -781,7 +774,6 @@
       border-radius: 12px;
     }
 
-    /* Kartu Bangsawan yang Sudah Dimiliki (BADGE POIN KONTRAS) */
     .my-owned-nobles-strip {
       display: flex;
       gap: 6px;
@@ -1203,7 +1195,7 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://tent-building-pavilion-tournaments.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const BACKEND_URL = "https://myspace-returns-altered-sought.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
 
@@ -1488,13 +1480,15 @@
   }
 
   function cardIllustrationSVG(card) {
-    const imgPath = `assets/cards/t${card.tier}_${card.bonus}.webp`;
-    return `<img src="${imgPath}" alt="Tier ${card.tier} ${card.bonus}" class="card-art-bg" loading="lazy" />`;
+    const numId = parseInt((card.id || '1').replace(/\D/g, ''), 10) || 1;
+    const variant = numId % 2;
+    const imgPath = `assets/cards/t${card.tier}_${card.bonus}_${variant}.webp`;
+    return `<img src="${imgPath}" alt="" class="card-art-bg" />`;
   }
 
   function nobleIllustrationSVG(noble) {
     const imgPath = `assets/cards/${noble.id}.webp`;
-    return `<img src="${imgPath}" alt="${noble.name}" class="card-art-bg" loading="lazy" />`;
+    return `<img src="${imgPath}" alt="" class="card-art-bg" />`;
   }
 
   document.querySelectorAll('.avatar-opt').forEach(el => {
@@ -1822,7 +1816,6 @@
     const activePlayer = room.players[g.turnIndex];
     const isMyTurn = activePlayer.sessionId === sessionId && g.phase === 'ACTION' && !me.surrendered;
 
-    // Update Live Action Ticker
     const tickerEl = document.getElementById('live-ticker-text');
     if (tickerEl && g.log && g.log.length > 0) {
       tickerEl.textContent = g.log[0];
@@ -1850,7 +1843,6 @@
             ? (isBookingMode ? '🪙 PILIH KARTU UNTUK BOOKING!' : '✨ GILIRAN KAMU!')
             : `⏳ Giliran ${activePlayer.name}...`;
 
-    // Render Lawan + Kartu Bangsawan Lawan dengan Badge Poin Kontras
     const oppStrip = document.getElementById('opponents-strip');
     oppStrip.innerHTML = room.players
       .filter(p => p.sessionId !== sessionId)
@@ -1886,7 +1878,6 @@
     renderGemBankOnly(room);
     updateDraftBar();
 
-    // Render Kartu Bangsawan di Meja (Diperbesar & 3 Warna Mendatar Jelas)
     const noblesRow = document.getElementById('nobles-row');
     noblesRow.innerHTML = g.nobles.map(n => `
       <div class="noble-slot" title="${n.name}">
