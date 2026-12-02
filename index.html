@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Splendor — Tactile Renaissance Online</title>
+  <!-- Menggunakan CDN Socket.io karena di-hosting terpisah di GitHub Pages -->
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <style>
+    :root {
+      --bg-wood: #170f0b;
+      --felt-dark: #0a221b;
+      --felt-mid: #133b2f;
+      --gold: #e5b869;
+      --gold-bright: #ffe09e;
+      --gold-dim: #8c6a32;
+      --border-gold: rgba(229, 184, 105, 0.35);
+      --text-main: #f5efe6;
+      --text-muted: #b8a996;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 45%, #2b1a12 0%, #120b08 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= LOBBY & PARTY SCREEN ================= */
+    #lobby-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(229, 184, 105, 0.12), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 10px);
+    }
+
+    .lobby-card {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(165deg, rgba(32, 22, 16, 0.96), rgba(16, 11, 8, 0.98));
+      border: 1.5px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,230,170,0.15);
+    }
+
+    .brand-title {
+      text-align: center;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 2.4rem;
+      letter-spacing: 4px;
+      color: var(--gold-bright);
+      text-shadow: 0 3px 14px rgba(229, 184, 105, 0.45);
+      margin-bottom: 4px;
+    }
+
+    .brand-sub {
+      text-align: center;
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .server-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #eab308;
+      box-shadow: 0 0 8px #eab308;
+    }
+    .status-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .status-dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: rgba(10, 7, 5, 0.85);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--gold-bright); }
+
+    .avatar-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    .avatar-opt {
+      width: 42px; height: 42px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      font-size: 1.35rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.15s;
+    }
+    .avatar-opt.selected {
+      border-color: var(--gold-bright);
+      background: rgba(229, 184, 105, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .split-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+
+    .btn {
+      padding: 11px 16px; border-radius: 10px;
+      border: 1px solid var(--gold);
+      font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; transition: all 0.18s ease; letter-spacing: 0.5px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #d8a648, #9c6f21);
+      color: #160e07;
+      box-shadow: 0 6px 18px rgba(216, 166, 72, 0.3);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-secondary { background: rgba(229, 184, 105, 0.1); color: var(--gold-bright); }
+    .btn-secondary:hover:not(:disabled) { background: rgba(229, 184, 105, 0.2); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .room-header-box {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(0,0,0,0.45); border: 1px dashed var(--gold);
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 18px;
+    }
+    .room-code-text { font-family: monospace; font-size: 1.5rem; font-weight: 800; color: var(--gold-bright); letter-spacing: 2px; }
+
+    .player-slot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 8px;
+    }
+    .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; font-weight: 700; text-transform: uppercase; }
+    .badge-ready { background: rgba(46, 204, 113, 0.2); color: #58d68d; border: 1px solid #2ecc71; }
+    .badge-wait { background: rgba(241, 196, 15, 0.15); color: #f7dc6f; }
+
+    /* ================= GAME BOARD (2.5D PERSPECTIVE) ================= */
+    #game-screen {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .top-hud {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 16px;
+      background: rgba(12, 8, 6, 0.94);
+      border-bottom: 1px solid var(--border-gold);
+      z-index: 30;
+    }
+
+    .opponents-strip { display: flex; gap: 10px; flex-wrap: wrap; }
+    .opp-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 5px 12px; border-radius: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.78rem; transition: 0.2s;
+    }
+    .opp-card.active-turn {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 14px rgba(229, 184, 105, 0.35);
+      background: rgba(229, 184, 105, 0.12);
+    }
+    .opp-card.offline { opacity: 0.5; }
+
+    .mini-stats { display: flex; gap: 4px; margin-top: 3px; }
+    .mini-pip {
+      width: 16px; height: 18px; border-radius: 3px;
+      font-size: 0.68rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    /* 2.5D Tabletop Arena */
+    .tabletop-viewport {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1600px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 45%, var(--felt-mid) 0%, var(--felt-dark) 62%, #06110d 100%);
+    }
+
+    .tabletop-surface {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      padding: 14px 24px;
+      border-radius: 24px;
+      border: 2.5px solid rgba(229, 184, 105, 0.28);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.04), transparent 75%),
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 4px);
+      box-shadow: 0 28px 65px rgba(0,0,0,0.85), inset 0 0 45px rgba(0,0,0,0.65);
+      transform: rotateX(10deg);
+    }
+
+    /* ================= GEM BANK (100% STATIC HIT-BOX WRAPPER) ================= */
+    .gem-bank-col {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 10px; background: rgba(10, 7, 5, 0.65);
+      border-radius: 16px; border: 1px solid rgba(229, 184, 105, 0.22);
+    }
+
+    .gem-slot {
+      width: 52px;
+      height: 52px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gem-slot.empty { cursor: not-allowed; }
+    .gem-slot.is-gold { cursor: default; }
+
+    .gem-chip-inner {
+      width: 50px; height: 50px; border-radius: 50%;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.16s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.16s ease;
+      box-shadow: 0 5px 0 #1b1410, 0 8px 12px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.45);
+      border: 3px dashed rgba(255,255,255,0.65);
+      pointer-events: none;
+    }
+
+    .gem-slot:not(.empty):not(.is-gold):hover .gem-chip-inner {
+      transform: translateY(-5px) scale(1.08);
+      box-shadow: 0 9px 0 #1b1410, 0 14px 18px rgba(0,0,0,0.85), 0 0 12px rgba(255, 224, 158, 0.45);
+    }
+    .gem-slot.empty .gem-chip-inner { opacity: 0.26; }
+    .gem-slot.selected-draft .gem-chip-inner {
+      outline: 3px solid var(--gold-bright);
+      transform: translateY(-6px) scale(1.1);
+      box-shadow: 0 10px 0 #1b1410, 0 0 18px rgba(255, 224, 158, 0.7);
+    }
+
+    .gem-count-badge {
+      position: absolute; bottom: -4px; right: -4px;
+      background: #140d09; color: var(--gold-bright);
+      border: 1px solid var(--gold); border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800; padding: 1px 6px;
+      pointer-events: none;
+    }
+
+    .c-white { background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1); color: #1e293b; }
+    .c-blue  { background: radial-gradient(circle at 30% 30%, #3b82f6, #1d4ed8); color: #ffffff; }
+    .c-green { background: radial-gradient(circle at 30% 30%, #10b981, #047857); color: #ffffff; }
+    .c-red   { background: radial-gradient(circle at 30% 30%, #ef4444, #b91c1c); color: #ffffff; }
+    .c-black { background: radial-gradient(circle at 30% 30%, #475569, #0f172a); color: #f8fafc; }
+    .c-gold  { background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04); color: #1c1917; }
+
+    /* Center Market (Nobles + 3 Tiers) */
+    .market-area { display: flex; flex-direction: column; gap: 9px; }
+    .nobles-row { display: flex; justify-content: center; gap: 11px; margin-bottom: 2px; }
+
+    .noble-slot { width: 72px; aspect-ratio: 1 / 1; position: relative; }
+    .noble-slot:hover { z-index: 35; }
+    .noble-tile-inner {
+      width: 100%; height: 100%; border-radius: 10px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(145deg, #3b2618, #1c110a);
+      box-shadow: 0 4px 0 #120a06, 0 8px 16px rgba(0,0,0,0.65);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 5px;
+      transition: transform 0.2s ease;
+      pointer-events: none;
+    }
+    .noble-slot:hover .noble-tile-inner { transform: rotateX(-10deg) translateY(-6px) scale(1.2); }
+    .noble-pts { font-family: Georgia, serif; font-weight: 900; font-size: 0.95rem; color: var(--gold-bright); text-shadow: 0 1px 4px #000; z-index: 2; }
+    .noble-reqs { display: flex; flex-direction: column; gap: 2px; z-index: 2; align-self: flex-start; }
+    .noble-req-pill { font-size: 0.62rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.45); }
+
+    .tier-row { display: flex; gap: 11px; align-items: center; }
+
+    .card-slot, .deck-slot {
+      width: 82px;
+      aspect-ratio: 57 / 89;
+      position: relative;
+      cursor: pointer;
+    }
+    .card-slot:hover, .deck-slot:hover { z-index: 50; }
+
+    .deck-pile-inner {
+      width: 100%; height: 100%; border-radius: 10px;
+      border: 2px solid rgba(229, 184, 105, 0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 0 #2b1d12, 0 7px 0 #1c120b, 0 12px 18px rgba(0,0,0,0.7);
+      transition: transform 0.16s ease;
+      pointer-events: none;
+    }
+    .deck-slot:hover .deck-pile-inner { transform: translateY(-4px); }
+    .deck-t1 { background: radial-gradient(circle, #14532d, #052e16); }
+    .deck-t2 { background: radial-gradient(circle, #854d0e, #422006); }
+    .deck-t3 { background: radial-gradient(circle, #1e3a8a, #172554); }
+
+    .dev-card-inner {
+      width: 100%; height: 100%;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      background: #1c1613;
+      overflow: hidden;
+      box-shadow: 0 5px 0 #120d0a, 0 10px 18px rgba(0,0,0,0.65);
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.2s ease;
+      transform-origin: center center;
+    }
+
+    .dev-card-inner.affordable {
+      border: 2px solid #4ade80;
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.55), 0 6px 14px rgba(0,0,0,0.7);
+    }
+
+    .card-slot:hover .dev-card-inner {
+      transform: rotateX(-10deg) translateY(-10px) scale(1.22);
+      box-shadow: 0 22px 35px rgba(0,0,0,0.9), 0 0 0 1.5px var(--gold-bright);
+    }
+
+    .card-top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 6px;
+      background: linear-gradient(180deg, rgba(10, 7, 5, 0.88) 0%, rgba(10, 7, 5, 0.55) 100%);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      z-index: 2;
+    }
+
+    .card-points {
+      font-family: Georgia, serif; font-size: 1.05rem; font-weight: 900;
+      color: var(--gold-bright); text-shadow: 0 1px 4px #000;
+    }
+
+    .card-art-bg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .card-costs {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 5px; z-index: 2; align-self: flex-start;
+    }
+
+    .cost-bubble {
+      width: 19px; height: 19px; border-radius: 50%;
+      font-size: 0.68rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(255,255,255,0.85);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.85);
+    }
+
+    .card-actions-hover {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,7,5,0.2) 0%, rgba(10,7,5,0.88) 55%);
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      gap: 5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+      z-index: 5;
+      padding: 7px;
+    }
+    .card-slot:hover .card-actions-hover {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mini-act-btn {
+      width: 100%; padding: 5px 4px; border-radius: 6px;
+      border: 1px solid var(--gold);
+      font-size: 0.68rem; font-weight: 800;
+      cursor: pointer; text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+    .mini-act-btn:hover { filter: brightness(1.12); transform: scale(1.03); }
+    .act-buy { background: #22c55e; color: #052e16; border-color: #86efac; }
+    .act-res { background: #eab308; color: #422006; border-color: #fef08a; }
+
+    /* ================= BOTTOM REAL-LIFE PLAYER MAT ================= */
+    .player-dock {
+      background: linear-gradient(0deg, #0b0705 0%, rgba(24, 16, 11, 0.98) 100%);
+      border-top: 2px solid var(--gold-dim);
+      padding: 10px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+      z-index: 25;
+      min-height: 148px;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.65);
+    }
+
+    .player-identity-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 135px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(229, 184, 105, 0.22);
+      border-radius: 12px;
+    }
+
+    .player-cards-tableau {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      padding: 2px 6px;
+    }
+
+    .tableau-column {
+      width: 66px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .empty-card-outline {
+      width: 66px;
+      aspect-ratio: 57 / 89;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.55;
+    }
+
+    .stacked-cards-container {
+      width: 66px;
+      position: relative;
+    }
+
+    .owned-physical-card {
+      width: 66px;
+      aspect-ratio: 57 / 89;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      background: #1f1713;
+      position: absolute;
+      left: 0;
+      overflow: hidden;
+      box-shadow: 0 -2px 6px rgba(0,0,0,0.75), 0 4px 10px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease;
+    }
+    .owned-physical-card:hover {
+      transform: translateY(-8px) scale(1.08);
+      z-index: 40 !important;
+    }
+
+    .owned-card-strip {
+      height: 22px;
+      padding: 2px 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(10, 7, 5, 0.9);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      z-index: 2;
+    }
+
+    .stack-counter-pill {
+      margin-top: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      background: rgba(0,0,0,0.6);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 184, 105, 0.35);
+    }
+
+    .dock-right-cluster {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .my-tokens-tray {
+      display: flex;
+      gap: 6px;
+      padding: 7px 10px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 12px;
+      border: 1px solid rgba(229, 184, 105, 0.25);
+    }
+
+    .my-token-chip {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      border: 2px dashed rgba(255,255,255,0.6);
+      box-shadow: 0 3px 0 #140d09, 0 5px 8px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    .reserved-hand { display: flex; gap: 8px; }
+    .res-slot {
+      width: 64px;
+      aspect-ratio: 57 / 89;
+      position: relative;
+      cursor: pointer;
+    }
+    .res-slot:hover { z-index: 35; }
+    .res-physical-card {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
+      background: #241914;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.75);
+      transition: transform 0.16s ease;
+      pointer-events: none;
+    }
+    .res-slot:hover .res-physical-card { transform: translateY(-6px) scale(1.1); }
+    .res-physical-card.affordable { border: 2px solid #4ade80; box-shadow: 0 0 12px rgba(74,222,128,0.6); }
+
+    .draft-floating-bar {
+      position: fixed; bottom: 162px; left: 50%; transform: translateX(-50%);
+      background: rgba(18, 12, 9, 0.96); border: 1.5px solid var(--gold-bright);
+      padding: 8px 16px; border-radius: 999px;
+      display: none; align-items: center; gap: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.85); z-index: 60;
+    }
+
+    .emote-bar { display: flex; gap: 6px; }
+    .emote-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 1rem;
+    }
+    .emote-btn:hover { background: rgba(229, 184, 105, 0.25); }
+
+    .floating-emote-pop {
+      position: fixed; top: 64px; right: 24px;
+      background: rgba(20, 14, 10, 0.92); border: 1px solid var(--gold);
+      padding: 8px 14px; border-radius: 12px; font-size: 1.05rem;
+      animation: popFade 2.4s forwards; z-index: 90;
+    }
+    @keyframes popFade {
+      0% { opacity: 0; transform: translateY(10px); }
+      15% { opacity: 1; transform: translateY(0); }
+      85% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-15px); }
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: none; align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal-box {
+      background: #1c130e; border: 2px solid var(--gold);
+      border-radius: 16px; padding: 24px; max-width: 440px; width: 92%; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOBBY SCREEN ================= -->
+  <div id="lobby-screen">
+    <div class="lobby-card" id="entry-panel">
+      <div class="brand-title">SPLENDOR</div>
+      <div class="brand-sub">Tactile Renaissance • Online Party</div>
+
+      <div class="server-status-bar">
+        <span class="status-dot" id="conn-dot"></span>
+        <span id="conn-text">Menghubungkan ke server game...</span>
+      </div>
+
+      <div class="form-group">
+        <label>Nama Pedagang (Merchant)</label>
+        <input type="text" id="input-name" placeholder="Masukkan nama panggilan..." maxlength="16" />
+      </div>
+
+      <div class="form-group">
+        <label>Pilih Lambang Guild</label>
+        <div class="avatar-picker" id="avatar-picker">
+          <div class="avatar-opt selected" data-av="👑">👑</div>
+          <div class="avatar-opt" data-av="🦁">🦁</div>
+          <div class="avatar-opt" data-av="🦅">🦅</div>
+          <div class="avatar-opt" data-av="⚜️">⚜️</div>
+          <div class="avatar-opt" data-av="🐉">🐉</div>
+          <div class="avatar-opt" data-av="🦊">🦊</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Kapasitas Room (Jika Buat Room Baru)</label>
+        <select id="select-max-players">
+          <option value="2">2 Pemain (Duel)</option>
+          <option value="3">3 Pemain</option>
+          <option value="4" selected>4 Pemain (Full Party)</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%" onclick="createRoom()">+ Buat Party Room Baru</button>
+
+      <div style="margin: 16px 0; text-align:center; color:var(--text-muted); font-size:0.8rem;">— ATAU GABUNG ROOM TEMAN —</div>
+
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="input-room-code" placeholder="Kode Room (cth: GEM-84X)" style="text-transform:uppercase;" />
+        <button class="btn btn-secondary" onclick="joinRoom()">Gabung</button>
+      </div>
+    </div>
+
+    <!-- Waiting Room Panel -->
+    <div class="lobby-card" id="waiting-panel" style="display:none;">
+      <div class="room-header-box">
+        <div>
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Kode Party Room</div>
+          <div class="room-code-text" id="display-room-code">GEM-XXX</div>
+        </div>
+        <button class="btn btn-secondary" onclick="copyRoomCode()">Salin Kode</button>
+      </div>
+
+      <div style="font-size:0.8rem; color:var(--gold); margin-bottom:8px; text-transform:uppercase;">
+        Daftar Pemain (<span id="player-count-label">1/4</span>)
+      </div>
+      <div id="lobby-players-list"></div>
+
+      <div class="split-actions">
+        <button class="btn btn-secondary" id="btn-ready" onclick="toggleReady()">Siap (Ready)</button>
+        <button class="btn btn-primary" id="btn-start" onclick="startGame()" style="display:none;">Mulai Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <div id="game-screen">
+    <div class="top-hud">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span style="font-family:Georgia,serif; font-weight:800; color:var(--gold-bright);">SPLENDOR</span>
+        <span id="hud-room-code" style="font-family:monospace; font-size:0.8rem; padding:2px 8px; border:1px solid var(--border-gold); border-radius:6px;"></span>
+        <span id="turn-banner" style="font-size:0.85rem; font-weight:700; color:#4ade80;"></span>
+      </div>
+
+      <div class="opponents-strip" id="opponents-strip"></div>
+
+      <div class="emote-bar">
+        <button class="emote-btn" onclick="sendEmote('🥂')">🥂</button>
+        <button class="emote-btn" onclick="sendEmote('👏')">👏</button>
+        <button class="emote-btn" onclick="sendEmote('😱')">😱</button>
+        <button class="emote-btn" onclick="sendEmote('💎')">💎</button>
+      </div>
+    </div>
+
+    <div class="tabletop-viewport">
+      <div class="tabletop-surface">
+        <div class="gem-bank-col" id="gem-bank-col"></div>
+
+        <div class="market-area">
+          <div class="nobles-row" id="nobles-row"></div>
+          <div class="tier-row" id="tier-row-3"></div>
+          <div class="tier-row" id="tier-row-2"></div>
+          <div class="tier-row" id="tier-row-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="draft-floating-bar" id="draft-bar">
+      <span style="font-size:0.82rem; color:var(--gold-bright);">Token dipilih: <strong id="draft-summary"></strong></span>
+      <button class="btn btn-primary" style="padding:6px 14px; font-size:0.8rem;" onclick="confirmTakeGems()">Ambil Token</button>
+      <button class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="clearDraft()">Batal</button>
+    </div>
+
+    <div class="player-dock">
+      <div class="player-identity-box">
+        <div style="font-size:0.78rem; color:var(--text-muted);" id="my-name-label">Kamu</div>
+        <div style="font-family:Georgia,serif; font-size:1.55rem; font-weight:900; color:var(--gold-bright); line-height:1.1; margin:3px 0;">
+          <span id="my-points">0</span> <span style="font-size:0.75rem; font-weight:400;">Poin</span>
+        </div>
+        <div style="font-size:0.7rem; color:var(--text-muted);" id="my-nobles-count">👑 0 Bangsawan</div>
+      </div>
+
+      <div class="player-cards-tableau" id="my-cards-tableau"></div>
+
+      <div class="dock-right-cluster">
+        <div>
+          <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:4px;">
+            Koin Kamu (<span id="my-token-total">0</span>/10)
+          </div>
+          <div class="my-tokens-tray" id="my-tokens-tray"></div>
+        </div>
+
+        <div>
+          <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:4px;">
+            Kartu Booking (<span id="my-res-count">0</span>/3)
+          </div>
+          <div class="reserved-hand" id="my-reserved-hand"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <div class="modal-backdrop" id="action-modal">
+    <div class="modal-box" id="modal-content"></div>
+  </div>
+
+<script>
+  // Konfigurasi URL Backend PC Server (Cloudflare Tunnel)
+  const DEFAULT_BACKEND = 'https://powered-tubes-action-ntsc.trycloudflare.com';
+  const urlParams = new URLSearchParams(window.location.search);
+  const queryServer = urlParams.get('server');
+  if (queryServer) {
+    localStorage.setItem('splendor_backend_url', queryServer);
+  }
+  const BACKEND_URL = queryServer || DEFAULT_BACKEND;
+
+  const socket = io(BACKEND_URL, {
+    transports: ['websocket', 'polling']
+  });
+
+  // Indikator status koneksi ke PC Server
+  socket.on('connect', () => {
+    const dot = document.getElementById('conn-dot');
+    const txt = document.getElementById('conn-text');
+    if (dot && txt) {
+      dot.className = 'status-dot online';
+      txt.textContent = 'Terhubung ke Server Game (Online)';
+    }
+  });
+
+  socket.on('disconnect', () => {
+    const dot = document.getElementById('conn-dot');
+    const txt = document.getElementById('conn-text');
+    if (dot && txt) {
+      dot.className = 'status-dot offline';
+      txt.textContent = 'Koneksi terputus — mencoba menyambung ulang...';
+    }
+  });
+
+  socket.on('connect_error', () => {
+    const dot = document.getElementById('conn-dot');
+    const txt = document.getElementById('conn-text');
+    if (dot && txt) {
+      dot.className = 'status-dot offline';
+      txt.textContent = 'Server PC tidak merespons (Periksa Tunnel / Node.js)';
+    }
+  });
+
+  const GEM_LIST = ['white', 'blue', 'green', 'red', 'black'];
+  const ALL_GEMS = ['white', 'blue', 'green', 'red', 'black', 'gold'];
+
+  let sessionId = localStorage.getItem('splendor_session_id');
+  if (!sessionId) {
+    sessionId = 'sess_' + Math.random().toString(36).slice(2, 11);
+    localStorage.setItem('splendor_session_id', sessionId);
+  }
+
+  let selectedAvatar = '👑';
+  let currentRoom = null;
+  let draftGems = {};
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playChime(freq = 520, dur = 0.12) {
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function gemSVG(color, size = 22) {
+    const fills = {
+      white: ['#ffffff', '#cbd5e1', '#94a3b8'],
+      blue:  ['#60a5fa', '#2563eb', '#1e3a8a'],
+      green: ['#34d399', '#059669', '#064e3b'],
+      red:   ['#f87171', '#dc2626', '#7f1d1d'],
+      black: ['#94a3b8', '#334155', '#0f172a'],
+      gold:  ['#fef08a', '#eab308', '#854d0e']
+    };
+    const [hi, mid, lo] = fills[color] || fills.gold;
+    return `
+      <svg style="pointer-events:none;" width="${size}" height="${size}" viewBox="0 0 32 32">
+        <polygon points="16,2 28,10 24,28 8,28 4,10" fill="${mid}" stroke="#fff" stroke-width="1.3"/>
+        <polygon points="16,2 22,11 16,18 10,11" fill="${hi}"/>
+        <polygon points="4,10 10,11 16,18 8,28" fill="${lo}" opacity="0.65"/>
+        <polygon points="28,10 22,11 16,18 24,28" fill="${lo}" opacity="0.45"/>
+      </svg>
+    `;
+  }
+
+  function cardIllustrationSVG(card) {
+    const numId = parseInt((card.id || 'c_1').replace(/\D/g, ''), 10) || 1;
+    const variant = numId % 4;
+    const uid = `${card.id}_${card.bonus}`;
+
+    const palettes = {
+      white: { sky1: '#1e293b', sky2: '#475569', glow: '#f8fafc', acc: '#cbd5e1' },
+      blue:  { sky1: '#0f172a', sky2: '#1d4ed8', glow: '#60a5fa', acc: '#93c5fd' },
+      green: { sky1: '#052e16', sky2: '#047857', glow: '#34d399', acc: '#6ee7b7' },
+      red:   { sky1: '#2a0808', sky2: '#991b1b', glow: '#f87171', acc: '#fca5a5' },
+      black: { sky1: '#09090b', sky2: '#27272a', glow: '#a1a1aa', acc: '#e4e4e7' }
+    };
+    const p = palettes[card.bonus] || palettes.white;
+
+    if (card.tier === 1) {
+      if (variant === 0) {
+        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+          <defs><radialGradient id="bg_${uid}" cx="50%" cy="48%"><stop offset="0%" stop-color="${p.glow}" stop-opacity="0.65"/><stop offset="100%" stop-color="${p.sky1}"/></radialGradient></defs>
+          <rect width="100" height="150" fill="url(#bg_${uid})"/>
+          <polygon points="0,150 0,60 28,95 45,150" fill="#140e0a"/>
+          <polygon points="100,150 100,50 72,92 55,150" fill="#140e0a"/>
+          <polygon points="42,115 50,72 58,115" fill="${p.acc}" opacity="0.85"/>
+          <polygon points="32,122 39,88 46,122" fill="${p.glow}" opacity="0.7"/>
+          <polygon points="54,122 61,85 68,122" fill="${p.glow}" opacity="0.7"/>
+        </svg>`;
+      }
+      if (variant === 1) {
+        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+          <rect width="100" height="150" fill="${p.sky1}"/>
+          <path d="M12,150 L12,62 Q50,24 88,62 L88,150 Z" fill="${p.sky2}" opacity="0.55"/>
+          <circle cx="50" cy="54" r="16" fill="${p.glow}" opacity="0.5"/>
+          <line x1="50" y1="36" x2="50" y2="50" stroke="#fde047" stroke-width="2"/>
+          <circle cx="50" cy="53" r="4" fill="#fef08a"/>
+          <path d="M25,150 L44,95 M75,150 L56,95 M34,125 L66,125 M29,138 L71,138" stroke="#78350f" stroke-width="3"/>
+        </svg>`;
+      }
+      if (variant === 2) {
+        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+          <defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="${p.sky1}"/></linearGradient></defs>
+          <rect width="100" height="150" fill="url(#bg_${uid})"/>
+          <circle cx="72" cy="44" r="12" fill="#fef3c7" opacity="0.85"/>
+          <polygon points="0,150 32,68 62,150" fill="#1c1410"/>
+          <polygon points="38,150 74,58 100,150" fill="#120c09"/>
+          <circle cx="48" cy="108" r="5" fill="${p.glow}"/>
+        </svg>`;
+      }
+      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+        <rect width="100" height="150" fill="${p.sky1}"/>
+        <polygon points="0,105 45,55 100,105 100,150 0,150" fill="#1e1611"/>
+        <path d="M46,72 Q62,102 35,125 T58,150 L72,150 Q48,125 68,102 Z" fill="${p.glow}" opacity="0.75"/>
+      </svg>`;
+    }
+
+    if (card.tier === 2) {
+      if (variant === 0) {
+        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+          <defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="#090d16"/></linearGradient></defs>
+          <rect width="100" height="150" fill="url(#bg_${uid})"/>
+          <circle cx="50" cy="68" r="24" fill="${p.glow}" opacity="0.28"/>
+          <path d="M48,34 Q78,62 48,92 Z" fill="#fef3c7" opacity="0.88"/>
+          <path d="M45,42 Q26,64 45,88 Z" fill="${p.acc}" opacity="0.85"/>
+          <path d="M20,98 L80,98 L68,116 L32,116 Z" fill="#78350f" stroke="#e5b869" stroke-width="1"/>
+          <path d="M0,116 Q25,110 50,116 T100,116 L100,150 L0,150 Z" fill="#0f172a"/>
+        </svg>`;
+      }
+      if (variant === 1) {
+        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+          <defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b45309"/><stop offset="65%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="#1c110a"/></linearGradient></defs>
+          <rect width="100" height="150" fill="url(#bg_${uid})"/>
+          <circle cx="52" cy="56" r="18" fill="#fde047" opacity="0.75"/>
+          <path d="M0,104 Q35,88 70,106 T100,98 L100,150 L0,150 Z" fill="#451a03"/>
+          <path d="M0,122 Q50,108 100,124 L100,150 L0,150 Z" fill="#1c0d06"/>
+        </svg>`;
+      }
+      if (variant === 2) {
+        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+          <rect width="100" height="150" fill="${p.sky1}"/>
+          <path d="M22,135 L22,72 Q50,42 78,72 L78,135 Z" fill="#291d18" stroke="#d97706" stroke-width="2"/>
+          <circle cx="50" cy="92" r="15" fill="#f97316"/>
+          <circle cx="50" cy="94" r="9" fill="#fef08a"/>
+          <polygon points="50,52 57,62 50,72 43,62" fill="${p.glow}"/>
+        </svg>`;
+      }
+      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+        <rect width="100" height="150" fill="${p.sky2}"/>
+        <path d="M0,108 Q50,62 100,108 L100,124 Q50,82 0,124 Z" fill="#d6d3d1"/>
+        <rect x="0" y="120" width="100" height="30" fill="#0c4a6e"/>
+        <circle cx="50" cy="54" r="13" fill="${p.glow}" opacity="0.6"/>
+      </svg>`;
+    }
+
+    if (variant === 0) {
+      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+        <defs><radialGradient id="bg_${uid}" cx="50%" cy="35%"><stop offset="0%" stop-color="#fde047" stop-opacity="0.55"/><stop offset="60%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="#09070a"/></radialGradient></defs>
+        <rect width="100" height="150" fill="url(#bg_${uid})"/>
+        <path d="M20,145 L20,76 Q50,30 80,76 L80,145 Z" fill="#231712" stroke="#e5b869" stroke-width="1.8"/>
+        <rect x="46" y="24" width="8" height="14" fill="#e5b869"/>
+        <circle cx="50" cy="78" r="13" fill="${p.glow}" stroke="#fde047" stroke-width="2"/>
+      </svg>`;
+    }
+    if (variant === 1) {
+      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+        <rect width="100" height="150" fill="${p.sky1}"/>
+        <polygon points="15,62 50,36 85,62" fill="#b45309" stroke="#fde047" stroke-width="1.5"/>
+        <rect x="22" y="62" width="10" height="75" fill="#e7e5e4"/>
+        <rect x="45" y="62" width="10" height="75" fill="#e7e5e4"/>
+        <rect x="68" y="62" width="10" height="75" fill="#e7e5e4"/>
+        <rect x="14" y="135" width="72" height="15" fill="#78350f"/>
+        <circle cx="50" cy="50" r="6" fill="${p.glow}"/>
+      </svg>`;
+    }
+    if (variant === 2) {
+      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+        <defs><radialGradient id="bg_${uid}" cx="50%" cy="50%"><stop offset="0%" stop-color="${p.glow}" stop-opacity="0.45"/><stop offset="100%" stop-color="#14090c"/></radialGradient></defs>
+        <rect width="100" height="150" fill="url(#bg_${uid})"/>
+        <polygon points="24,104 28,66 42,84 50,58 58,84 72,66 76,104" fill="#eab308" stroke="#fef08a" stroke-width="1.5"/>
+        <circle cx="50" cy="88" r="6" fill="${p.glow}"/>
+        <rect x="22" y="104" width="56" height="10" rx="3" fill="#ca8a04"/>
+      </svg>`;
+    }
+    return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
+      <rect width="100" height="150" fill="#090d1a"/>
+      <circle cx="26" cy="40" r="2" fill="#fef08a"/><circle cx="76" cy="34" r="2.5" fill="#fef08a"/><circle cx="66" cy="56" r="1.8" fill="#fff"/>
+      <path d="M32,145 L36,68 Q50,46 64,68 L68,145 Z" fill="#1e293b" stroke="#e5b869" stroke-width="1.5"/>
+      <circle cx="50" cy="66" r="9" fill="${p.glow}"/>
+    </svg>`;
+  }
+
+  function nobleIllustrationSVG(noble) {
+    const colors = {
+      n1: '#991b1b', n2: '#1e3a8a', n3: '#065f46', n4: '#78350f', n5: '#4c1d95',
+      n6: '#831843', n7: '#713f12', n8: '#115e59', n9: '#312e81', n10: '#3f3f46'
+    };
+    const bg = colors[noble.id] || '#3b2618';
+    return `<svg class="card-art-bg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect width="100" height="100" fill="${bg}"/>
+      <circle cx="56" cy="36" r="16" fill="#fde68a" opacity="0.85"/>
+      <path d="M32,100 Q56,56 82,100 Z" fill="#1c1917" stroke="#e5b869" stroke-width="2"/>
+      <polygon points="44,22 50,12 56,20 62,12 68,22" fill="#eab308"/>
+    </svg>`;
+  }
+
+  document.querySelectorAll('.avatar-opt').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.avatar-opt').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedAvatar = el.dataset.av;
+    });
+  });
+
+  const savedRoom = localStorage.getItem('splendor_room_code');
+  const savedName = localStorage.getItem('splendor_player_name');
+  if (savedName) document.getElementById('input-name').value = savedName;
+  if (savedRoom) {
+    socket.emit('room:join', {
+      code: savedRoom,
+      sessionId,
+      playerName: savedName || 'Merchant',
+      avatar: selectedAvatar
+    }, (res) => {
+      if (!res.ok) localStorage.removeItem('splendor_room_code');
+    });
+  }
+
+  function createRoom() {
+    const playerName = document.getElementById('input-name').value.trim() || 'Merchant';
+    const maxPlayers = document.getElementById('select-max-players').value;
+    localStorage.setItem('splendor_player_name', playerName);
+    socket.emit('room:create', { sessionId, playerName, avatar: selectedAvatar, maxPlayers }, (res) => {
+      if (res.ok) {
+        localStorage.setItem('splendor_room_code', res.code);
+        playChime(660, 0.15);
+      }
+    });
+  }
+
+  function joinRoom() {
+    const playerName = document.getElementById('input-name').value.trim() || 'Merchant';
+    const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+    if (!code) return alert('Masukkan kode room terlebih dahulu.');
+    localStorage.setItem('splendor_player_name', playerName);
+    socket.emit('room:join', { code, sessionId, playerName, avatar: selectedAvatar }, (res) => {
+      if (!res.ok) return alert(res.error);
+      localStorage.setItem('splendor_room_code', res.code);
+      playChime(660, 0.15);
+    });
+  }
+
+  function copyRoomCode() {
+    if (!currentRoom) return;
+    navigator.clipboard.writeText(currentRoom.code);
+    alert(`Kode room ${currentRoom.code} berhasil disalin!`);
+  }
+
+  function toggleReady() { socket.emit('room:ready'); playChime(580, 0.1); }
+  function startGame() {
+    socket.emit('room:start', (res) => {
+      if (res && !res.ok) alert(res.error);
+    });
+  }
+  function sendEmote(emote) { socket.emit('room:emote', { emote }); }
+
+  socket.on('room:update', (room) => {
+    currentRoom = room;
+    if (room.status === 'lobby') {
+      renderLobby(room);
+    } else {
+      renderGame(room);
+    }
+  });
+
+  socket.on('room:emoteBroadcast', ({ sessionId: senderId, emote }) => {
+    const sender = currentRoom?.players.find(p => p.sessionId === senderId);
+    const pop = document.createElement('div');
+    pop.className = 'floating-emote-pop';
+    pop.innerHTML = `${sender ? sender.avatar + ' ' + sender.name : 'Pemain'}: <strong style="font-size:1.35rem;">${emote}</strong>`;
+    document.body.appendChild(pop);
+    playChime(740, 0.1);
+    setTimeout(() => pop.remove(), 2400);
+  });
+
+  function renderLobby(room) {
+    document.getElementById('lobby-screen').style.display = 'flex';
+    document.getElementById('game-screen').style.display = 'none';
+    document.getElementById('entry-panel').style.display = 'none';
+    document.getElementById('waiting-panel').style.display = 'block';
+
+    document.getElementById('display-room-code').textContent = room.code;
+    document.getElementById('player-count-label').textContent = `${room.players.length}/${room.maxPlayers}`;
+
+    const me = room.players.find(p => p.sessionId === sessionId);
+    const list = document.getElementById('lobby-players-list');
+    list.innerHTML = room.players.map(p => `
+      <div class="player-slot">
+        <div>
+          <span style="font-size:1.2rem; margin-right:8px;">${p.avatar}</span>
+          <strong>${p.name}</strong> ${p.sessionId === sessionId ? '(Kamu)' : ''}
+        </div>
+        <div>
+          ${p.isHost
+            ? '<span class="badge badge-ready">Host</span>'
+            : p.ready
+              ? '<span class="badge badge-ready">Ready</span>'
+              : '<span class="badge badge-wait">Menunggu</span>'}
+        </div>
+      </div>
+    `).join('');
+
+    if (me?.isHost) {
+      document.getElementById('btn-ready').style.display = 'none';
+      document.getElementById('btn-start').style.display = 'block';
+    } else {
+      document.getElementById('btn-ready').style.display = 'block';
+      document.getElementById('btn-ready').textContent = me?.ready ? 'Batalkan Ready' : 'Siap (Ready)';
+      document.getElementById('btn-start').style.display = 'none';
+    }
+  }
+
+  function getBonuses(player) {
+    const b = { white: 0, blue: 0, green: 0, red: 0, black: 0 };
+    player.cards.forEach(c => b[c.bonus] = (b[c.bonus] || 0) + 1);
+    return b;
+  }
+
+  function canAfford(player, card) {
+    const bonuses = getBonuses(player);
+    let goldNeeded = 0;
+    for (const c of GEM_LIST) {
+      const need = Math.max(0, (card.cost[c] || 0) - (bonuses[c] || 0));
+      if (player.tokens[c] < need) goldNeeded += (need - player.tokens[c]);
+    }
+    return goldNeeded <= player.tokens.gold;
+  }
+
+  function renderGemBankOnly(room) {
+    const g = room.game;
+    const bankCol = document.getElementById('gem-bank-col');
+    bankCol.innerHTML = ALL_GEMS.map(color => {
+      const count = g.bank[color];
+      const drafted = draftGems[color] || 0;
+      const isGold = color === 'gold';
+      return `
+        <div class="gem-slot ${count === 0 ? 'empty' : ''} ${isGold ? 'is-gold' : ''} ${drafted > 0 ? 'selected-draft' : ''}"
+             onclick="selectBankGem('${color}')">
+          <div class="gem-chip-inner c-${color}">
+            ${gemSVG(color, 25)}
+            <span class="gem-count-badge">${count}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderGame(room) {
+    document.getElementById('lobby-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'flex';
+
+    const g = room.game;
+    const me = room.players.find(p => p.sessionId === sessionId);
+    const activePlayer = room.players[g.turnIndex];
+    const isMyTurn = activePlayer.sessionId === sessionId && g.phase === 'ACTION';
+
+    document.getElementById('hud-room-code').textContent = room.code;
+    document.getElementById('turn-banner').textContent =
+      g.phase === 'GAME_OVER'
+        ? '🏆 PERMAINAN SELESAI'
+        : isMyTurn
+          ? '✨ GILIRAN KAMU!'
+          : `⏳ Giliran ${activePlayer.name}...`;
+
+    const oppStrip = document.getElementById('opponents-strip');
+    oppStrip.innerHTML = room.players
+      .filter(p => p.sessionId !== sessionId)
+      .map(p => {
+        const b = getBonuses(p);
+        const totalTok = Object.values(p.tokens).reduce((a, x) => a + x, 0);
+        const isTurn = activePlayer.sessionId === p.sessionId;
+        return `
+          <div class="opp-card ${isTurn ? 'active-turn' : ''} ${!p.connected ? 'offline' : ''}">
+            <div style="font-size:1.3rem;">${p.avatar}</div>
+            <div>
+              <div><strong>${p.name}</strong> • <span style="color:var(--gold-bright); font-weight:800;">${p.points} Poin</span></div>
+              <div class="mini-stats">
+                ${GEM_LIST.map(c => `<span class="mini-pip c-${c}">${b[c]}</span>`).join('')}
+                <span style="font-size:0.7rem; color:var(--text-muted); margin-left:4px;">🪙${totalTok} | 📜${p.reserved.length}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    renderGemBankOnly(room);
+
+    const noblesRow = document.getElementById('nobles-row');
+    noblesRow.innerHTML = g.nobles.map(n => `
+      <div class="noble-slot" title="${n.name}">
+        <div class="noble-tile-inner">
+          ${nobleIllustrationSVG(n)}
+          <div class="noble-pts">${n.points}</div>
+          <div class="noble-reqs">
+            ${Object.entries(n.req).map(([c, amt]) => `<span class="noble-req-pill c-${c}">${amt}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    [3, 2, 1].forEach(tier => {
+      const row = document.getElementById(`tier-row-${tier}`);
+      const deckCount = g.deckCounts[tier];
+      const deckHTML = `
+        <div class="deck-slot" onclick="reserveFromDeck(${tier})">
+          <div class="deck-pile-inner deck-t${tier}">
+            <div style="font-family:Georgia,serif; font-weight:900; color:var(--gold-bright);">${'I'.repeat(tier)}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">${deckCount} kartu</div>
+          </div>
+        </div>
+      `;
+
+      const cardsHTML = g.board[tier].map(card => {
+        const affordable = isMyTurn && canAfford(me, card);
+        return `
+          <div class="card-slot">
+            <div class="dev-card-inner ${affordable ? 'affordable' : ''}">
+              ${cardIllustrationSVG(card)}
+              <div class="card-top-bar">
+                <span class="card-points">${card.points || ''}</span>
+                <span>${gemSVG(card.bonus, 18)}</span>
+              </div>
+              <div class="card-costs">
+                ${Object.entries(card.cost).map(([c, amt]) => `<div class="cost-bubble c-${c}">${amt}</div>`).join('')}
+              </div>
+              ${isMyTurn ? `
+                <div class="card-actions-hover">
+                  <button class="mini-act-btn act-buy" onclick="event.stopPropagation(); buyCard('board', ${tier}, '${card.id}')">Beli</button>
+                  <button class="mini-act-btn act-res" onclick="event.stopPropagation(); reserveCard('board', ${tier}, '${card.id}')">Booking</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      row.innerHTML = deckHTML + cardsHTML;
+    });
+
+    document.getElementById('my-name-label').textContent = `${me.avatar} ${me.name}`;
+    document.getElementById('my-points').textContent = me.points;
+    document.getElementById('my-nobles-count').textContent = `👑 ${me.nobles.length} Bangsawan`;
+
+    const tableauEl = document.getElementById('my-cards-tableau');
+    const BASE_CARD_HEIGHT = 103;
+    const STACK_OFFSET = 22;
+
+    tableauEl.innerHTML = GEM_LIST.map(color => {
+      const group = me.cards.filter(c => c.bonus === color);
+      if (group.length === 0) {
+        return `
+          <div class="tableau-column">
+            <div class="empty-card-outline">
+              ${gemSVG(color, 18)}
+            </div>
+            <div class="stack-counter-pill" style="opacity:0.4;">0</div>
+          </div>
+        `;
+      }
+
+      const containerHeight = BASE_CARD_HEIGHT + (group.length - 1) * STACK_OFFSET;
+      const stackedHTML = group.map((c, idx) => {
+        const topPx = idx * STACK_OFFSET;
+        return `
+          <div class="owned-physical-card" style="top: ${topPx}px; z-index: ${idx + 1};">
+            ${cardIllustrationSVG(c)}
+            <div class="owned-card-strip">
+              <span style="font-family:Georgia,serif; font-size:0.85rem; font-weight:900; color:var(--gold-bright);">
+                ${c.points || ''}
+              </span>
+              <span>${gemSVG(c.bonus, 15)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="tableau-column">
+          <div class="stacked-cards-container" style="height: ${containerHeight}px;">
+            ${stackedHTML}
+          </div>
+          <div class="stack-counter-pill">${group.length} ${color.toUpperCase()}</div>
+        </div>
+      `;
+    }).join('');
+
+    const totalMyTokens = Object.values(me.tokens).reduce((a, b) => a + b, 0);
+    document.getElementById('my-token-total').textContent = totalMyTokens;
+    document.getElementById('my-tokens-tray').innerHTML = ALL_GEMS.map(c => `
+      <div class="my-token-chip c-${c}">
+        ${gemSVG(c, 15)}
+        <span style="line-height:1;">${me.tokens[c]}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('my-res-count').textContent = me.reserved.length;
+    document.getElementById('my-reserved-hand').innerHTML = me.reserved.map(rc => {
+      const aff = isMyTurn && canAfford(me, rc);
+      return `
+        <div class="res-slot" onclick="${isMyTurn ? `buyCard('reserved', ${rc.tier}, '${rc.id}')` : ''}" title="Klik untuk beli kartu booking ini">
+          <div class="res-physical-card ${aff ? 'affordable' : ''}">
+            ${cardIllustrationSVG(rc)}
+            <div class="owned-card-strip">
+              <span style="font-family:Georgia,serif; font-size:0.82rem; font-weight:900; color:var(--gold-bright);">${rc.points || ''}</span>
+              <span>${gemSVG(rc.bonus, 14)}</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:2px; padding:3px; z-index:2; align-self:flex-start;">
+              ${Object.entries(rc.cost).map(([c, amt]) => `<span class="cost-bubble c-${c}" style="width:15px; height:15px; font-size:0.58rem;">${amt}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    handleSpecialPhases(room, me, activePlayer);
+  }
+
+  function selectBankGem(color) {
+    if (!currentRoom || currentRoom.game.phase !== 'ACTION') return;
+    const active = currentRoom.players[currentRoom.game.turnIndex];
+    if (active.sessionId !== sessionId || color === 'gold') return;
+
+    const bankStock = currentRoom.game.bank[color];
+    if (bankStock <= 0) return;
+
+    const currentCount = draftGems[color] || 0;
+    const distinctColors = Object.keys(draftGems).filter(k => draftGems[k] > 0);
+    const totalSelected = Object.values(draftGems).reduce((a, b) => a + b, 0);
+
+    if (currentCount === 0) {
+      if (totalSelected >= 3 || distinctColors.some(k => draftGems[k] === 2)) return;
+      draftGems[color] = 1;
+    } else if (currentCount === 1) {
+      if (distinctColors.length === 1 && bankStock >= 4) {
+        draftGems[color] = 2;
+      } else {
+        delete draftGems[color];
+      }
+    } else {
+      delete draftGems[color];
+    }
+
+    playChime(540, 0.08);
+    updateDraftBar();
+    renderGemBankOnly(currentRoom);
+  }
+
+  function updateDraftBar() {
+    const entries = Object.entries(draftGems).filter(([, v]) => v > 0);
+    const bar = document.getElementById('draft-bar');
+    if (entries.length === 0) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    document.getElementById('draft-summary').textContent = entries.map(([c, v]) => `${v} ${c}`).join(', ');
+  }
+
+  function clearDraft() {
+    draftGems = {};
+    updateDraftBar();
+    if (currentRoom) renderGemBankOnly(currentRoom);
+  }
+
+  function confirmTakeGems() {
+    socket.emit('game:takeGems', { selection: draftGems }, (res) => {
+      if (res && !res.ok) alert(res.error);
+      draftGems = {};
+      updateDraftBar();
+      playChime(680, 0.14);
+    });
+  }
+
+  function buyCard(source, tier, cardId) {
+    clearDraft();
+    socket.emit('game:buyCard', { source, tier, cardId }, (res) => {
+      if (res && !res.ok) alert(res.error);
+      else playChime(780, 0.18);
+    });
+  }
+
+  function reserveCard(source, tier, cardId) {
+    clearDraft();
+    socket.emit('game:reserveCard', { source, tier, cardId }, (res) => {
+      if (res && !res.ok) alert(res.error);
+      else playChime(600, 0.15);
+    });
+  }
+
+  function reserveFromDeck(tier) {
+    if (!currentRoom || currentRoom.game.phase !== 'ACTION') return;
+    const active = currentRoom.players[currentRoom.game.turnIndex];
+    if (active.sessionId !== sessionId) return;
+    if (confirm(`Booking 1 kartu tertutup dari Dek Tier ${tier} (+1 Emas)?`)) {
+      reserveCard('deck', tier, null);
+    }
+  }
+
+  let discardSelection = { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 };
+  function handleSpecialPhases(room, me, activePlayer) {
+    const g = room.game;
+    const modal = document.getElementById('action-modal');
+    const box = document.getElementById('modal-content');
+
+    if (g.phase === 'DISCARD' && activePlayer.sessionId === sessionId) {
+      const total = Object.values(me.tokens).reduce((a, b) => a + b, 0);
+      const excess = total - 10;
+      modal.style.display = 'flex';
+      box.innerHTML = `
+        <h3 style="color:var(--gold-bright); margin-bottom:8px;">Batas Maksimal 10 Token</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">Kembalikan <strong>${excess}</strong> token ke bank:</p>
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+          ${ALL_GEMS.filter(c => me.tokens[c] > 0).map(c => `
+            <div style="background:rgba(255,255,255,0.06); padding:8px; border-radius:10px;">
+              <div>${gemSVG(c, 20)}</div>
+              <div style="font-size:0.75rem;">Punya: ${me.tokens[c]}</div>
+              <button class="btn btn-secondary" style="padding:2px 8px; margin-top:4px;" onclick="adjustDiscard('${c}', 1, ${me.tokens[c]})">+1</button>
+              <div style="font-weight:800; color:var(--gold-bright);">${discardSelection[c] || 0}</div>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-primary" onclick="submitDiscard(${excess})">Konfirmasi Kembalikan</button>
+      `;
+    } else if (g.phase === 'NOBLE_CHOICE' && activePlayer.sessionId === sessionId) {
+      modal.style.display = 'flex';
+      box.innerHTML = `
+        <h3 style="color:var(--gold-bright); margin-bottom:10px;">Pilih Kunjungan Bangsawan (+3 Poin)</h3>
+        <div style="display:flex; justify-content:center; gap:12px;">
+          ${g.pendingNobles.map(n => `
+            <button class="btn btn-secondary" onclick="socket.emit('game:chooseNoble', { nobleId: '${n.id}' })">
+              👑 ${n.name} (+3)
+            </button>
+          `).join('')}
+        </div>
+      `;
+    } else if (g.phase === 'GAME_OVER') {
+      modal.style.display = 'flex';
+      const sorted = [...room.players].sort((a, b) => b.points - a.points || a.cards.length - b.cards.length);
+      box.innerHTML = `
+        <h2 style="color:var(--gold-bright); font-family:Georgia,serif; margin-bottom:12px;">🏆 Hasil Akhir</h2>
+        ${sorted.map((p, i) => `
+          <div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.1);">
+            <span>#${i + 1} ${p.avatar} ${p.name}</span>
+            <strong>${p.points} Poin (${p.cards.length} kartu)</strong>
+          </div>
+        `).join('')}
+        <button class="btn btn-primary" style="margin-top:16px;" onclick="localStorage.removeItem('splendor_room_code'); location.reload();">Kembali ke Lobi</button>
+      `;
+    } else {
+      modal.style.display = 'none';
+      discardSelection = { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 };
+    }
+  }
+
+  function adjustDiscard(color, delta, max) {
+    discardSelection[color] = ((discardSelection[color] || 0) + delta) % (max + 1);
+    renderGame(currentRoom);
+  }
+
+  function submitDiscard(requiredExcess) {
+    const sum = Object.values(discardSelection).reduce((a, b) => a + b, 0);
+    if (sum !== requiredExcess) return alert(`Pilih tepat ${requiredExcess} token untuk dikembalikan.`);
+    socket.emit('game:discardGems', { discard: discardSelection }, (res) => {
+      if (res && !res.ok) alert(res.error);
+      discardSelection = { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 };
+    });
+  }
+</script>
+</body>
+</html>
