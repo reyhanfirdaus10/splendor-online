@@ -5,152 +5,71 @@ const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
-
-// Konfigurasi CORS penuh agar GitHub Pages dapat terhubung ke Cloudflare Tunnel
 const io = new Server(server, {
-  cors: {
-    origin: '*',
-    methods: ['GET', 'POST'],
-    allowedHeaders: ['*']
-  },
-  allowEIO3: true
+  cors: { origin: '*', methods: ['GET', 'POST'] }
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ==========================================
-// DATA KARTU SPLENDOR (90 KARTU + 10 NOBLES)
-// ==========================================
-const GEM_COLORS = ['white', 'blue', 'green', 'red', 'black'];
+const GEMS = ['white', 'blue', 'green', 'red', 'black'];
+const ALL_TOKENS = ['white', 'blue', 'green', 'red', 'black', 'gold'];
 
+// ================= AUTHENTIC SPLENDOR DECK DATA =================
 const NOBLES_POOL = [
-  { id: 'n1', name: 'Isabella of Castile', points: 3, req: { white: 4, blue: 4 } },
-  { id: 'n2', name: 'Lorenzo de Medici', points: 3, req: { white: 3, blue: 3, black: 3 } },
-  { id: 'n3', name: 'Catherine de Medici', points: 3, req: { blue: 3, green: 3, red: 3 } },
-  { id: 'n4', name: 'Suleiman the Magnificent', points: 3, req: { blue: 4, green: 4 } },
-  { id: 'n5', name: 'Mary Stuart', points: 3, req: { green: 4, red: 4 } },
-  { id: 'n6', name: 'Charles V', points: 3, req: { white: 3, red: 3, black: 3 } },
-  { id: 'n7', name: 'Henry VIII', points: 3, req: { red: 4, black: 4 } },
-  { id: 'n8', name: 'Francis I of France', points: 3, req: { green: 3, red: 3, black: 3 } },
-  { id: 'n9', name: 'Elizabeth of Austria', points: 3, req: { white: 4, black: 4 } },
-  { id: 'n10', name: 'Niccolo Machiavelli', points: 3, req: { white: 3, blue: 3, green: 3 } }
+  { id: 'n1', name: 'Mary Stuart', points: 3, req: { red: 4, green: 4 } },
+  { id: 'n2', name: 'Charles V', points: 3, req: { white: 3, blue: 3, black: 3 } },
+  { id: 'n3', name: 'Machiavelli', points: 3, req: { white: 4, blue: 4 } },
+  { id: 'n4', name: 'Isabel of Castile', points: 3, req: { white: 4, black: 4 } },
+  { id: 'n5', name: 'Suleiman the Magnificent', points: 3, req: { blue: 4, green: 4 } },
+  { id: 'n6', name: 'Catherine de Medici', points: 3, req: { green: 3, blue: 3, red: 3 } },
+  { id: 'n7', name: 'Anne of Brittany', points: 3, req: { white: 3, blue: 3, green: 3 } },
+  { id: 'n8', name: 'Henry VIII', points: 3, req: { red: 4, black: 4 } },
+  { id: 'n9', name: 'Elisabeth of Austria', points: 3, req: { white: 3, black: 3, red: 3 } },
+  { id: 'n10', name: 'Francis I of France', points: 3, req: { green: 3, red: 3, black: 3 } }
 ];
 
-function buildStandardDecks() {
-  const tier1 = [
-    { tier: 1, bonus: 'black', points: 0, cost: { white: 1, blue: 1, green: 1, red: 1 } },
-    { tier: 1, bonus: 'black', points: 0, cost: { white: 1, blue: 2, green: 1, red: 1 } },
-    { tier: 1, bonus: 'black', points: 0, cost: { white: 2, blue: 2, red: 1 } },
-    { tier: 1, bonus: 'black', points: 0, cost: { green: 1, red: 3, black: 1 } },
-    { tier: 1, bonus: 'black', points: 0, cost: { green: 2, red: 1 } },
-    { tier: 1, bonus: 'black', points: 0, cost: { white: 2, green: 2 } },
-    { tier: 1, bonus: 'black', points: 0, cost: { green: 3 } },
-    { tier: 1, bonus: 'black', points: 1, cost: { blue: 4 } },
+function buildDecks() {
+  const tier1 = [];
+  const tier2 = [];
+  const tier3 = [];
+  let idCounter = 1;
 
-    { tier: 1, bonus: 'blue', points: 0, cost: { white: 1, green: 1, red: 1, black: 1 } },
-    { tier: 1, bonus: 'blue', points: 0, cost: { white: 1, green: 1, red: 2, black: 1 } },
-    { tier: 1, bonus: 'blue', points: 0, cost: { white: 1, green: 2, red: 2 } },
-    { tier: 1, bonus: 'blue', points: 0, cost: { blue: 1, green: 3, red: 1 } },
-    { tier: 1, bonus: 'blue', points: 0, cost: { white: 1, black: 2 } },
-    { tier: 1, bonus: 'blue', points: 0, cost: { green: 2, black: 2 } },
-    { tier: 1, bonus: 'blue', points: 0, cost: { black: 3 } },
-    { tier: 1, bonus: 'blue', points: 1, cost: { red: 4 } },
+  GEMS.forEach((bonus, idx) => {
+    const c1 = GEMS[(idx + 1) % 5];
+    const c2 = GEMS[(idx + 2) % 5];
+    const c3 = GEMS[(idx + 3) % 5];
+    const c4 = GEMS[(idx + 4) % 5];
 
-    { tier: 1, bonus: 'white', points: 0, cost: { blue: 1, green: 1, red: 1, black: 1 } },
-    { tier: 1, bonus: 'white', points: 0, cost: { blue: 1, green: 2, red: 1, black: 1 } },
-    { tier: 1, bonus: 'white', points: 0, cost: { blue: 2, green: 2, black: 1 } },
-    { tier: 1, bonus: 'white', points: 0, cost: { white: 3, blue: 1, black: 1 } },
-    { tier: 1, bonus: 'white', points: 0, cost: { red: 2, black: 1 } },
-    { tier: 1, bonus: 'white', points: 0, cost: { blue: 2, black: 2 } },
-    { tier: 1, bonus: 'white', points: 0, cost: { blue: 3 } },
-    { tier: 1, bonus: 'white', points: 1, cost: { green: 4 } },
+    // Tier 1 (8 per color = 40 cards)
+    tier1.push({ id: `c_${idCounter++}`, tier: 1, bonus, points: 0, cost: { [c1]: 1, [c2]: 1, [c3]: 1, [c4]: 1 } });
+    tier1.push({ id: `c_${idCounter++}`, tier: 1, bonus, points: 0, cost: { [c1]: 1, [c2]: 1, [c3]: 1, [c4]: 2 } });
+    tier1.push({ id: `c_${idCounter++}`, tier: 1, bonus, points: 0, cost: { [c1]: 2, [c2]: 2, [c3]: 1 } });
+    tier1.push({ id: `c_${idCounter++}`, tier: 1, bonus, points: 0, cost: { [c2]: 3, [c3]: 1, [c4]: 1 } });
+    tier1.push({ id: `c_${idCounter++}`, tier: 1, bonus, points: 0, cost: { [c1]: 2, [c4]: 1 } });
+    tier1.push({ id: `c_${idCounter++}`, tier: 1, bonus, points: 0, cost: { [c2]: 2, [c3]: 2 } });
+    tier1.push({ id: `c_${idCounter++}`, tier: 1, bonus, points: 0, cost: { [c3]: 3 } });
+    tier1.push({ id: `c_${idCounter++}`, tier: 1, bonus, points: 1, cost: { [c4]: 4 } });
 
-    { tier: 1, bonus: 'green', points: 0, cost: { white: 1, blue: 1, red: 1, black: 1 } },
-    { tier: 1, bonus: 'green', points: 0, cost: { white: 1, blue: 1, red: 1, black: 2 } },
-    { tier: 1, bonus: 'green', points: 0, cost: { blue: 1, red: 2, black: 2 } },
-    { tier: 1, bonus: 'green', points: 0, cost: { white: 1, blue: 3, green: 1 } },
-    { tier: 1, bonus: 'green', points: 0, cost: { white: 2, blue: 1 } },
-    { tier: 1, bonus: 'green', points: 0, cost: { blue: 2, red: 2 } },
-    { tier: 1, bonus: 'green', points: 0, cost: { red: 3 } },
-    { tier: 1, bonus: 'green', points: 1, cost: { black: 4 } },
+    // Tier 2 (6 per color = 30 cards)
+    tier2.push({ id: `c_${idCounter++}`, tier: 2, bonus, points: 1, cost: { [bonus]: 2, [c1]: 2, [c2]: 3 } });
+    tier2.push({ id: `c_${idCounter++}`, tier: 2, bonus, points: 1, cost: { [c2]: 2, [c3]: 3, [c4]: 3 } });
+    tier2.push({ id: `c_${idCounter++}`, tier: 2, bonus, points: 2, cost: { [c1]: 1, [c2]: 4, [c3]: 2 } });
+    tier2.push({ id: `c_${idCounter++}`, tier: 2, bonus, points: 2, cost: { [c3]: 5, [c4]: 3 } });
+    tier2.push({ id: `c_${idCounter++}`, tier: 2, bonus, points: 2, cost: { [c3]: 5 } });
+    tier2.push({ id: `c_${idCounter++}`, tier: 2, bonus, points: 3, cost: { [bonus]: 6 } });
 
-    { tier: 1, bonus: 'red', points: 0, cost: { white: 1, blue: 1, green: 1, black: 1 } },
-    { tier: 1, bonus: 'red', points: 0, cost: { white: 2, blue: 1, green: 1, black: 1 } },
-    { tier: 1, bonus: 'red', points: 0, cost: { white: 2, green: 1, black: 2 } },
-    { tier: 1, bonus: 'red', points: 0, cost: { white: 1, red: 1, black: 3 } },
-    { tier: 1, bonus: 'red', points: 0, cost: { blue: 2, green: 1 } },
-    { tier: 1, bonus: 'red', points: 0, cost: { white: 2, red: 2 } },
-    { tier: 1, bonus: 'red', points: 0, cost: { white: 3 } },
-    { tier: 1, bonus: 'red', points: 1, cost: { white: 4 } }
-  ];
+    // Tier 3 (4 per color = 20 cards)
+    tier3.push({ id: `c_${idCounter++}`, tier: 3, bonus, points: 3, cost: { [c1]: 3, [c2]: 3, [c3]: 5, [c4]: 3 } });
+    tier3.push({ id: `c_${idCounter++}`, tier: 3, bonus, points: 4, cost: { [c4]: 7 } });
+    tier3.push({ id: `c_${idCounter++}`, tier: 3, bonus, points: 4, cost: { [bonus]: 3, [c4]: 6, [c3]: 3 } });
+    tier3.push({ id: `c_${idCounter++}`, tier: 3, bonus, points: 5, cost: { [bonus]: 3, [c4]: 7 } });
+  });
 
-  const tier2 = [
-    { tier: 2, bonus: 'black', points: 1, cost: { white: 3, blue: 2, green: 2 } },
-    { tier: 2, bonus: 'black', points: 1, cost: { white: 3, green: 3, black: 2 } },
-    { tier: 2, bonus: 'black', points: 2, cost: { blue: 1, green: 4, red: 2 } },
-    { tier: 2, bonus: 'black', points: 2, cost: { green: 5, red: 3 } },
-    { tier: 2, bonus: 'black', points: 2, cost: { white: 5 } },
-    { tier: 2, bonus: 'black', points: 3, cost: { black: 6 } },
-
-    { tier: 2, bonus: 'blue', points: 1, cost: { blue: 2, green: 2, red: 3 } },
-    { tier: 2, bonus: 'blue', points: 1, cost: { blue: 2, green: 3, black: 3 } },
-    { tier: 2, bonus: 'blue', points: 2, cost: { white: 5, blue: 3 } },
-    { tier: 2, bonus: 'blue', points: 2, cost: { white: 2, red: 1, black: 4 } },
-    { tier: 2, bonus: 'blue', points: 2, cost: { blue: 5 } },
-    { tier: 2, bonus: 'blue', points: 3, cost: { blue: 6 } },
-
-    { tier: 2, bonus: 'white', points: 1, cost: { green: 3, red: 2, black: 2 } },
-    { tier: 2, bonus: 'white', points: 1, cost: { white: 2, blue: 3, red: 3 } },
-    { tier: 2, bonus: 'white', points: 2, cost: { green: 1, red: 4, black: 2 } },
-    { tier: 2, bonus: 'white', points: 2, cost: { red: 5, black: 3 } },
-    { tier: 2, bonus: 'white', points: 2, cost: { red: 5 } },
-    { tier: 2, bonus: 'white', points: 3, cost: { white: 6 } },
-
-    { tier: 2, bonus: 'green', points: 1, cost: { white: 3, green: 2, red: 3 } },
-    { tier: 2, bonus: 'green', points: 1, cost: { white: 2, blue: 3, black: 2 } },
-    { tier: 2, bonus: 'green', points: 2, cost: { white: 4, blue: 2, black: 1 } },
-    { tier: 2, bonus: 'green', points: 2, cost: { blue: 5, green: 3 } },
-    { tier: 2, bonus: 'green', points: 2, cost: { green: 5 } },
-    { tier: 2, bonus: 'green', points: 3, cost: { green: 6 } },
-
-    { tier: 2, bonus: 'red', points: 1, cost: { white: 2, red: 2, black: 3 } },
-    { tier: 2, bonus: 'red', points: 1, cost: { blue: 3, red: 2, black: 3 } },
-    { tier: 2, bonus: 'red', points: 2, cost: { white: 1, blue: 4, green: 2 } },
-    { tier: 2, bonus: 'red', points: 2, cost: { white: 3, black: 5 } },
-    { tier: 2, bonus: 'red', points: 2, cost: { black: 5 } },
-    { tier: 2, bonus: 'red', points: 3, cost: { red: 6 } }
-  ];
-
-  const tier3 = [
-    { tier: 3, bonus: 'black', points: 3, cost: { white: 3, blue: 3, green: 5, red: 3 } },
-    { tier: 3, bonus: 'black', points: 4, cost: { red: 7 } },
-    { tier: 3, bonus: 'black', points: 4, cost: { green: 3, red: 6, black: 3 } },
-    { tier: 3, bonus: 'black', points: 5, cost: { red: 7, black: 3 } },
-
-    { tier: 3, bonus: 'blue', points: 3, cost: { white: 3, green: 3, red: 3, black: 5 } },
-    { tier: 3, bonus: 'blue', points: 4, cost: { white: 7 } },
-    { tier: 3, bonus: 'blue', points: 4, cost: { white: 6, blue: 3, black: 3 } },
-    { tier: 3, bonus: 'blue', points: 5, cost: { white: 7, blue: 3 } },
-
-    { tier: 3, bonus: 'white', points: 3, cost: { blue: 3, green: 3, red: 5, black: 3 } },
-    { tier: 3, bonus: 'white', points: 4, cost: { black: 7 } },
-    { tier: 3, bonus: 'white', points: 4, cost: { white: 3, red: 3, black: 6 } },
-    { tier: 3, bonus: 'white', points: 5, cost: { white: 3, black: 7 } },
-
-    { tier: 3, bonus: 'green', points: 3, cost: { white: 5, blue: 3, red: 3, black: 3 } },
-    { tier: 3, bonus: 'green', points: 4, cost: { blue: 7 } },
-    { tier: 3, bonus: 'green', points: 4, cost: { white: 3, blue: 6, green: 3 } },
-    { tier: 3, bonus: 'green', points: 5, cost: { blue: 7, green: 3 } },
-
-    { tier: 3, bonus: 'red', points: 3, cost: { white: 3, blue: 5, green: 3, black: 3 } },
-    { tier: 3, bonus: 'red', points: 4, cost: { green: 7 } },
-    { tier: 3, bonus: 'red', points: 4, cost: { blue: 3, green: 6, red: 3 } },
-    { tier: 3, bonus: 'red', points: 5, cost: { green: 7, red: 3 } }
-  ];
-
-  let idx = 1;
-  const tag = (list) => shuffle(list.map(c => ({ ...c, id: `c_${idx++}` })));
-  return { 1: tag(tier1), 2: tag(tier2), 3: tag(tier3) };
+  return {
+    1: shuffle(tier1),
+    2: shuffle(tier2),
+    3: shuffle(tier3)
+  };
 }
 
 function shuffle(arr) {
@@ -164,57 +83,29 @@ function shuffle(arr) {
 
 function generateRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = 'GEM-';
-  for (let i = 0; i < 3; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  return code;
+  let suffix = '';
+  for (let i = 0; i < 3; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+  return `GEM-${suffix}`;
 }
 
-// ==========================================
-// ROOM & GAME STATE ENGINE
-// ==========================================
 const rooms = new Map();
-
-function createPlayerObj(sessionId, socketId, name, avatar, isHost = false) {
-  return {
-    sessionId,
-    socketId,
-    name: name || 'Merchant',
-    avatar: avatar || '👑',
-    isHost,
-    ready: isHost,
-    connected: true,
-    tokens: { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 },
-    cards: [],
-    reserved: [],
-    nobles: [],
-    points: 0
-  };
-}
 
 function getPlayerBonuses(player) {
   const bonuses = { white: 0, blue: 0, green: 0, red: 0, black: 0 };
-  for (const c of player.cards) {
-    bonuses[c.bonus] = (bonuses[c.bonus] || 0) + 1;
+  for (const card of player.cards) {
+    bonuses[card.bonus] = (bonuses[card.bonus] || 0) + 1;
   }
   return bonuses;
 }
 
 function getTotalTokens(player) {
-  return Object.values(player.tokens).reduce((a, b) => a + b, 0);
+  return ALL_TOKENS.reduce((sum, t) => sum + (player.tokens[t] || 0), 0);
 }
 
-function initGame(room) {
-  const count = room.players.length;
-  const gemCount = count === 2 ? 4 : count === 3 ? 5 : 7;
-  const decks = buildStandardDecks();
-
-  const board = {
-    1: decks[1].splice(0, 4),
-    2: decks[2].splice(0, 4),
-    3: decks[3].splice(0, 4)
-  };
-
-  const nobles = shuffle(NOBLES_POOL).slice(0, count + 1);
+function initializeMatchState(room) {
+  const playerCount = room.players.length;
+  const gemSupply = playerCount === 2 ? 4 : playerCount === 3 ? 5 : 7;
+  const decks = buildDecks();
 
   room.players.forEach(p => {
     p.tokens = { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 };
@@ -222,456 +113,609 @@ function initGame(room) {
     p.reserved = [];
     p.nobles = [];
     p.points = 0;
+    p.surrendered = false;
   });
 
   room.status = 'playing';
-  room.lastActivity = Date.now();
   room.game = {
-    bank: { white: gemCount, blue: gemCount, green: gemCount, red: gemCount, black: gemCount, gold: 5 },
+    bank: {
+      white: gemSupply,
+      blue: gemSupply,
+      green: gemSupply,
+      red: gemSupply,
+      black: gemSupply,
+      gold: 5
+    },
     decks,
-    board,
-    nobles,
+    board: {
+      1: decks[1].splice(0, 4),
+      2: decks[2].splice(0, 4),
+      3: decks[3].splice(0, 4)
+    },
+    nobles: shuffle(NOBLES_POOL).slice(0, playerCount + 1),
     turnIndex: 0,
-    phase: 'ACTION',
+    phase: 'ACTION', // ACTION | DISCARD | NOBLE_CHOICE | GAME_OVER
     pendingNobles: [],
     finalRoundTriggered: false,
-    winnerIds: [],
-    logs: [`Permainan dimulai dengan ${count} pedagang!`]
+    endReason: null,
+    log: ['Permainan dimulai! Capai 15 poin prestise untuk memicu ronde terakhir.']
   };
 }
 
-function serializeRoomForPlayer(room, viewerSessionId) {
-  const base = {
+function sanitizeRoomForPlayer(room, viewerSessionId) {
+  return {
     code: room.code,
-    status: room.status,
+    hostSessionId: room.hostSessionId,
     maxPlayers: room.maxPlayers,
+    status: room.status,
     players: room.players.map(p => ({
       sessionId: p.sessionId,
       name: p.name,
       avatar: p.avatar,
-      isHost: p.isHost,
       ready: p.ready,
       connected: p.connected,
+      isHost: p.sessionId === room.hostSessionId,
       tokens: p.tokens,
       cards: p.cards,
       nobles: p.nobles,
       points: p.points,
-      reserved: p.reserved.map(rc => {
-        if (p.sessionId === viewerSessionId || !rc.fromDeck) return rc;
-        return { id: rc.id, tier: rc.tier, fromDeck: true, hidden: true };
-      })
-    }))
+      surrendered: !!p.surrendered,
+      reservedCount: p.reserved.length,
+      reserved: p.sessionId === viewerSessionId ? p.reserved : []
+    })),
+    game: room.game
+      ? {
+          bank: room.game.bank,
+          board: room.game.board,
+          deckCounts: {
+            1: room.game.decks[1].length,
+            2: room.game.decks[2].length,
+            3: room.game.decks[3].length
+          },
+          nobles: room.game.nobles,
+          turnIndex: room.game.turnIndex,
+          phase: room.game.phase,
+          pendingNobles: room.game.pendingNobles,
+          finalRoundTriggered: room.game.finalRoundTriggered,
+          endReason: room.game.endReason,
+          log: room.game.log.slice(-8)
+        }
+      : null
   };
-
-  if (room.game) {
-    base.game = {
-      bank: room.game.bank,
-      deckCounts: {
-        1: room.game.decks[1].length,
-        2: room.game.decks[2].length,
-        3: room.game.decks[3].length
-      },
-      board: room.game.board,
-      nobles: room.game.nobles,
-      turnIndex: room.game.turnIndex,
-      phase: room.game.phase,
-      pendingNobles: room.game.pendingNobles,
-      finalRoundTriggered: room.game.finalRoundTriggered,
-      winnerIds: room.game.winnerIds,
-      logs: room.game.logs.slice(-15)
-    };
-  }
-  return base;
 }
 
 function broadcastRoom(room) {
-  room.lastActivity = Date.now();
   for (const p of room.players) {
-    if (p.connected && p.socketId) {
-      io.to(p.socketId).emit('room:update', serializeRoomForPlayer(room, p.sessionId));
+    if (p.socketId) {
+      io.to(p.socketId).emit('room:update', sanitizeRoomForPlayer(room, p.sessionId));
     }
   }
 }
 
-function endTurnSequence(room) {
-  const g = room.game;
-  const player = room.players[g.turnIndex];
-
-  if (getTotalTokens(player) > 10) {
-    g.phase = 'DISCARD';
-    return;
+function findNextActivePlayerIndex(room, startIdx) {
+  const total = room.players.length;
+  for (let step = 1; step <= total; step++) {
+    const candidate = (startIdx + step) % total;
+    if (!room.players[candidate].surrendered) {
+      return candidate;
+    }
   }
-
-  const bonuses = getPlayerBonuses(player);
-  const eligibleNobles = g.nobles.filter(n =>
-    Object.entries(n.req).every(([color, amt]) => (bonuses[color] || 0) >= amt)
-  );
-
-  if (eligibleNobles.length === 1) {
-    const noble = eligibleNobles[0];
-    g.nobles = g.nobles.filter(n => n.id !== noble.id);
-    player.nobles.push(noble);
-    player.points += noble.points;
-    g.logs.push(`👑 ${player.name} dikunjungi ${noble.name} (+3 Poin)!`);
-  } else if (eligibleNobles.length > 1) {
-    g.pendingNobles = eligibleNobles;
-    g.phase = 'NOBLE_CHOICE';
-    return;
-  }
-
-  advanceTurnOrFinish(room);
+  return -1;
 }
 
-function advanceTurnOrFinish(room) {
+function advanceTurnOrCheckEnd(room) {
   const g = room.game;
   const currentPlayer = room.players[g.turnIndex];
 
-  if (currentPlayer.points >= 15 && !g.finalRoundTriggered) {
-    g.finalRoundTriggered = true;
-    g.logs.push(`🔔 ${currentPlayer.name} mencapai ${currentPlayer.points} poin! Ronde terakhir dimulai.`);
-  }
-
-  const nextIndex = (g.turnIndex + 1) % room.players.length;
-
-  if (nextIndex === 0 && g.finalRoundTriggered) {
+  const activePlayers = room.players.filter(p => !p.surrendered);
+  if (activePlayers.length <= 1) {
     g.phase = 'GAME_OVER';
-    room.status = 'finished';
-
-    let bestScore = -1;
-    let fewestCards = Infinity;
-    room.players.forEach(p => {
-      if (p.points > bestScore || (p.points === bestScore && p.cards.length < fewestCards)) {
-        bestScore = p.points;
-        fewestCards = p.cards.length;
-      }
-    });
-    g.winnerIds = room.players
-      .filter(p => p.points === bestScore && p.cards.length === fewestCards)
-      .map(p => p.sessionId);
-
-    const winnerNames = room.players
-      .filter(p => g.winnerIds.includes(p.sessionId))
-      .map(p => p.name)
-      .join(' & ');
-    g.logs.push(`🏆 Permainan selesai! Pemenang: ${winnerNames} (${bestScore} Poin).`);
+    if (activePlayers.length === 1) {
+      g.endReason = `${activePlayers[0].name} menang karena pemain lain menyerah!`;
+      g.log.push(`🏆 ${g.endReason}`);
+    } else {
+      g.endReason = 'Permainan berakhir.';
+    }
     return;
   }
 
-  g.turnIndex = nextIndex;
-  g.phase = 'ACTION';
+  // Cek apakah pemain saat ini memicu ronde akhir (>= 15 poin)
+  if (!currentPlayer.surrendered && currentPlayer.points >= 15 && !g.finalRoundTriggered) {
+    g.finalRoundTriggered = true;
+    g.log.push(`🔔 ${currentPlayer.name} mencapai ${currentPlayer.points} poin! Ronde terakhir dimulai.`);
+  }
+
+  // Cari indeks pemain aktif pertama & pemain aktif berikutnya
+  const firstActiveIndex = room.players.findIndex(p => !p.surrendered);
+  const nextIndex = findNextActivePlayerIndex(room, g.turnIndex);
+
+  // Jika ronde akhir sudah terpicu dan giliran kembali ke pemain aktif pertama (atau berputar melewati awal)
+  if (g.finalRoundTriggered && (nextIndex === firstActiveIndex || nextIndex <= g.turnIndex)) {
+    g.phase = 'GAME_OVER';
+    const sorted = [...activePlayers].sort((a, b) => b.points - a.points || a.cards.length - b.cards.length);
+    g.endReason = `${sorted[0].name} memenangkan permainan dengan ${sorted[0].points} poin!`;
+    g.log.push(`🏆 Permainan selesai! Pemenang: ${sorted[0].name} (${sorted[0].points} poin).`);
+  } else {
+    g.turnIndex = nextIndex;
+    g.phase = 'ACTION';
+  }
 }
 
-// ==========================================
-// SOCKET.IO EVENT HANDLERS
-// ==========================================
+function checkNoblesAfterPurchase(room, player) {
+  const bonuses = getPlayerBonuses(player);
+  const eligible = room.game.nobles.filter(noble =>
+    Object.entries(noble.req).every(([color, amt]) => (bonuses[color] || 0) >= amt)
+  );
+
+  if (eligible.length === 1) {
+    const noble = eligible[0];
+    room.game.nobles = room.game.nobles.filter(n => n.id !== noble.id);
+    player.nobles.push(noble);
+    player.points += noble.points;
+    room.game.log.push(`👑 Bangsawan ${noble.name} mengunjungi ${player.name} (+3 poin)!`);
+    advanceTurnOrCheckEnd(room);
+  } else if (eligible.length > 1) {
+    room.game.phase = 'NOBLE_CHOICE';
+    room.game.pendingNobles = eligible;
+  } else {
+    advanceTurnOrCheckEnd(room);
+  }
+}
+
+function removePlayerFromRoom(room, sessionId) {
+  const idx = room.players.findIndex(p => p.sessionId === sessionId);
+  if (idx === -1) return;
+  const leaving = room.players[idx];
+  room.players.splice(idx, 1);
+
+  if (room.players.length === 0) {
+    rooms.delete(room.code);
+    return;
+  }
+
+  // Pindahkan status Host jika Host keluar
+  if (room.hostSessionId === sessionId) {
+    room.hostSessionId = room.players[0].sessionId;
+    room.players[0].ready = true;
+  }
+
+  if (room.status === 'playing' && room.game) {
+    room.game.log.push(`🚪 ${leaving.name} keluar dari room.`);
+    if (room.players.length < 2) {
+      room.game.phase = 'GAME_OVER';
+      room.game.endReason = `${room.players[0].name} menang karena lawan meninggalkan room.`;
+      room.game.log.push(`🏆 ${room.game.endReason}`);
+    } else {
+      if (room.game.turnIndex >= room.players.length) {
+        room.game.turnIndex = 0;
+      }
+      if (room.players[room.game.turnIndex]?.surrendered) {
+        advanceTurnOrCheckEnd(room);
+      }
+    }
+  }
+
+  broadcastRoom(room);
+}
+
+// ================= SOCKET.IO MULTIPLAYER HANDLERS =================
 io.on('connection', (socket) => {
   socket.on('room:create', ({ sessionId, playerName, avatar, maxPlayers }, cb) => {
     let code = generateRoomCode();
     while (rooms.has(code)) code = generateRoomCode();
 
-    const host = createPlayerObj(sessionId, socket.id, playerName, avatar, true);
+    const player = {
+      sessionId,
+      socketId: socket.id,
+      name: (playerName || 'Merchant').trim().slice(0, 16),
+      avatar: avatar || '👑',
+      ready: true,
+      connected: true,
+      tokens: { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 },
+      cards: [],
+      reserved: [],
+      nobles: [],
+      points: 0,
+      surrendered: false
+    };
+
     const room = {
       code,
-      status: 'lobby',
+      hostSessionId: sessionId,
       maxPlayers: Math.min(4, Math.max(2, Number(maxPlayers) || 4)),
-      players: [host],
-      game: null,
-      lastActivity: Date.now()
+      status: 'lobby',
+      players: [player],
+      game: null
     };
+
     rooms.set(code, room);
     socket.join(code);
-    socket.data = { roomCode: code, sessionId };
-    if (cb) cb({ ok: true, code });
+    socket.data.roomCode = code;
+    socket.data.sessionId = sessionId;
+
+    cb?.({ ok: true, code });
     broadcastRoom(room);
   });
 
   socket.on('room:join', ({ code, sessionId, playerName, avatar }, cb) => {
     const cleanCode = (code || '').trim().toUpperCase();
     const room = rooms.get(cleanCode);
-    if (!room) return cb && cb({ ok: false, error: 'Kode room tidak ditemukan.' });
+    if (!room) return cb?.({ ok: false, error: 'Kode room tidak ditemukan.' });
 
     const existing = room.players.find(p => p.sessionId === sessionId);
     if (existing) {
       existing.socketId = socket.id;
       existing.connected = true;
-      if (playerName) existing.name = playerName;
+      if (playerName) existing.name = playerName.trim().slice(0, 16);
       if (avatar) existing.avatar = avatar;
       socket.join(cleanCode);
-      socket.data = { roomCode: cleanCode, sessionId };
-      if (cb) cb({ ok: true, code: cleanCode });
-      return broadcastRoom(room);
+      socket.data.roomCode = cleanCode;
+      socket.data.sessionId = sessionId;
+      cb?.({ ok: true, code: cleanCode });
+      broadcastRoom(room);
+      return;
     }
 
     if (room.status !== 'lobby') {
-      return cb && cb({ ok: false, error: 'Permainan sudah berlangsung.' });
+      return cb?.({ ok: false, error: 'Permainan sudah berlangsung.' });
     }
     if (room.players.length >= room.maxPlayers) {
-      return cb && cb({ ok: false, error: 'Room sudah penuh.' });
+      return cb?.({ ok: false, error: 'Room sudah penuh.' });
     }
 
-    const newPlayer = createPlayerObj(sessionId, socket.id, playerName, avatar, false);
-    room.players.push(newPlayer);
+    room.players.push({
+      sessionId,
+      socketId: socket.id,
+      name: (playerName || 'Merchant').trim().slice(0, 16),
+      avatar: avatar || '🦁',
+      ready: false,
+      connected: true,
+      tokens: { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 },
+      cards: [],
+      reserved: [],
+      nobles: [],
+      points: 0,
+      surrendered: false
+    });
+
     socket.join(cleanCode);
-    socket.data = { roomCode: cleanCode, sessionId };
-    if (cb) cb({ ok: true, code: cleanCode });
+    socket.data.roomCode = cleanCode;
+    socket.data.sessionId = sessionId;
+
+    cb?.({ ok: true, code: cleanCode });
     broadcastRoom(room);
   });
 
   socket.on('room:ready', () => {
-    const { roomCode, sessionId } = socket.data || {};
-    const room = rooms.get(roomCode);
+    const room = rooms.get(socket.data.roomCode);
     if (!room || room.status !== 'lobby') return;
-    const p = room.players.find(pl => pl.sessionId === sessionId);
-    if (p && !p.isHost) {
+    const p = room.players.find(x => x.sessionId === socket.data.sessionId);
+    if (p && p.sessionId !== room.hostSessionId) {
       p.ready = !p.ready;
       broadcastRoom(room);
     }
   });
 
   socket.on('room:start', (cb) => {
-    const { roomCode, sessionId } = socket.data || {};
-    const room = rooms.get(roomCode);
-    if (!room || room.status !== 'lobby') return;
-    const host = room.players.find(pl => pl.sessionId === sessionId);
-    if (!host || !host.isHost) return;
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostSessionId !== socket.data.sessionId) return;
     if (room.players.length < 2) {
-      return cb && cb({ ok: false, error: 'Minimal 2 pemain untuk memulai.' });
+      return cb?.({ ok: false, error: 'Minimal 2 pemain untuk memulai.' });
     }
-    if (!room.players.every(p => p.ready)) {
-      return cb && cb({ ok: false, error: 'Semua pemain harus Ready terlebih dahulu.' });
+    const allReady = room.players.every(p => p.sessionId === room.hostSessionId || p.ready);
+    if (!allReady) {
+      return cb?.({ ok: false, error: 'Semua anggota party harus menekan Ready terlebih dahulu.' });
     }
-    initGame(room);
-    if (cb) cb({ ok: true });
+
+    initializeMatchState(room);
+    cb?.({ ok: true });
     broadcastRoom(room);
   });
 
+  // Rematch / Ulang Game Baru di Room yang Sama (Khusus Host)
+  socket.on('room:restart', (cb) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostSessionId !== socket.data.sessionId) {
+      return cb?.({ ok: false, error: 'Hanya Host yang dapat memulai ulang pertandingan.' });
+    }
+    if (room.players.length < 2) {
+      return cb?.({ ok: false, error: 'Minimal 2 pemain untuk bermain lagi.' });
+    }
+    initializeMatchState(room);
+    cb?.({ ok: true });
+    broadcastRoom(room);
+  });
+
+  // Akhiri Pertandingan Paksa (Khusus Host)
+  socket.on('game:forceEnd', (cb) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || !room.game || room.hostSessionId !== socket.data.sessionId) {
+      return cb?.({ ok: false, error: 'Hanya Host yang dapat mengakhiri pertandingan.' });
+    }
+    room.game.phase = 'GAME_OVER';
+    room.game.endReason = 'Pertandingan diakhiri oleh Host (Room Master).';
+    room.game.log.push('🛑 Host mengakhiri pertandingan.');
+    cb?.({ ok: true });
+    broadcastRoom(room);
+  });
+
+  // Surrender / Menyerah
+  socket.on('game:surrender', (cb) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || !room.game || room.game.phase === 'GAME_OVER') return;
+    const player = room.players.find(p => p.sessionId === socket.data.sessionId);
+    if (!player || player.surrendered) return;
+
+    player.surrendered = true;
+    // Kembalikan semua koin pemain yang menyerah ke bank agar tidak mati di tangan
+    for (const c of ALL_TOKENS) {
+      room.game.bank[c] += player.tokens[c];
+      player.tokens[c] = 0;
+    }
+    room.game.log.push(`🏳️ ${player.name} menyerah (Surrender)!`);
+
+    const activePlayers = room.players.filter(p => !p.surrendered);
+    if (activePlayers.length <= 1) {
+      room.game.phase = 'GAME_OVER';
+      room.game.endReason = activePlayers.length === 1
+        ? `${activePlayers[0].name} menang karena lawan menyerah!`
+        : 'Semua pemain menyerah.';
+      room.game.log.push(`🏆 ${room.game.endReason}`);
+    } else if (room.players[room.game.turnIndex]?.sessionId === player.sessionId) {
+      advanceTurnOrCheckEnd(room);
+    }
+
+    cb?.({ ok: true });
+    broadcastRoom(room);
+  });
+
+  // Keluar dari Room
+  socket.on('room:leave', (cb) => {
+    const code = socket.data.roomCode;
+    const sid = socket.data.sessionId;
+    const room = rooms.get(code);
+    if (room) {
+      socket.leave(code);
+      socket.data.roomCode = null;
+      removePlayerFromRoom(room, sid);
+    }
+    cb?.({ ok: true });
+  });
+
+  socket.on('room:emote', ({ emote }) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room) return;
+    io.to(room.code).emit('room:emoteBroadcast', {
+      sessionId: socket.data.sessionId,
+      emote
+    });
+  });
+
+  // ================= GAMEPLAY ACTIONS =================
   socket.on('game:takeGems', ({ selection }, cb) => {
-    const { roomCode, sessionId } = socket.data || {};
-    const room = rooms.get(roomCode);
-    if (!room || room.status !== 'playing' || room.game.phase !== 'ACTION') return;
-
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.status !== 'playing') return;
     const g = room.game;
-    const player = room.players[g.turnIndex];
-    if (player.sessionId !== sessionId) return;
-
-    const entries = Object.entries(selection || {}).filter(([, v]) => v > 0);
-    if (entries.some(([c]) => !GEM_COLORS.includes(c))) {
-      return cb && cb({ ok: false, error: 'Warna token tidak valid.' });
+    const activePlayer = room.players[g.turnIndex];
+    if (activePlayer.sessionId !== socket.data.sessionId || g.phase !== 'ACTION') {
+      return cb?.({ ok: false, error: 'Bukan giliran Anda.' });
     }
 
-    const isTwoSame = entries.length === 1 && entries[0][1] === 2;
-    const isUpToThreeDiff = entries.length >= 1 && entries.length <= 3 && entries.every(([, v]) => v === 1);
+    const picked = Object.entries(selection || {}).filter(([, count]) => count > 0);
+    if (picked.length === 0) return cb?.({ ok: false, error: 'Pilih token terlebih dahulu.' });
 
-    if (isTwoSame) {
-      const [color] = entries[0];
+    for (const [color] of picked) {
+      if (!GEMS.includes(color)) return cb?.({ ok: false, error: 'Token emas tidak bisa diambil langsung.' });
+    }
+
+    if (picked.length === 1 && picked[0][1] === 2) {
+      const [color] = picked[0];
       if (g.bank[color] < 4) {
-        return cb && cb({ ok: false, error: 'Stok bank harus minimal 4 untuk mengambil 2 warna sama.' });
+        return cb?.({ ok: false, error: 'Stok bank minimal harus 4 untuk mengambil 2 token kembar.' });
       }
-    } else if (isUpToThreeDiff) {
-      for (const [color] of entries) {
-        if (g.bank[color] < 1) {
-          return cb && cb({ ok: false, error: `Stok permata ${color} habis.` });
-        }
+      g.bank[color] -= 2;
+      activePlayer.tokens[color] += 2;
+      g.log.push(`${activePlayer.name} mengambil 2 token ${color}.`);
+    } else if (picked.length >= 1 && picked.length <= 3 && picked.every(([, cnt]) => cnt === 1)) {
+      const availableColors = GEMS.filter(c => g.bank[c] > 0).length;
+      if (picked.length < Math.min(3, availableColors)) {
+        return cb?.({ ok: false, error: `Anda harus mengambil ${Math.min(3, availableColors)} warna berbeda.` });
       }
+      for (const [color] of picked) {
+        if (g.bank[color] < 1) return cb?.({ ok: false, error: `Stok ${color} habis.` });
+      }
+      for (const [color] of picked) {
+        g.bank[color] -= 1;
+        activePlayer.tokens[color] += 1;
+      }
+      g.log.push(`${activePlayer.name} mengambil ${picked.map(([c]) => c).join(', ')}.`);
     } else {
-      return cb && cb({ ok: false, error: 'Kombinasi pengambilan token tidak sesuai aturan.' });
+      return cb?.({ ok: false, error: 'Kombinasi token tidak sah.' });
     }
 
-    for (const [color, count] of entries) {
-      g.bank[color] -= count;
-      player.tokens[color] += count;
-    }
-
-    const summary = entries.map(([c, v]) => `${v} ${c}`).join(', ');
-    g.logs.push(`💎 ${player.name} mengambil ${summary}.`);
-    endTurnSequence(room);
-    if (cb) cb({ ok: true });
-    broadcastRoom(room);
-  });
-
-  socket.on('game:buyCard', ({ source, tier, cardId }, cb) => {
-    const { roomCode, sessionId } = socket.data || {};
-    const room = rooms.get(roomCode);
-    if (!room || room.status !== 'playing' || room.game.phase !== 'ACTION') return;
-
-    const g = room.game;
-    const player = room.players[g.turnIndex];
-    if (player.sessionId !== sessionId) return;
-
-    let card = null;
-    if (source === 'board') {
-      card = (g.board[tier] || []).find(c => c.id === cardId);
-    } else if (source === 'reserved') {
-      card = player.reserved.find(c => c.id === cardId);
-    }
-    if (!card) return cb && cb({ ok: false, error: 'Kartu tidak ditemukan.' });
-
-    const bonuses = getPlayerBonuses(player);
-    let goldNeeded = 0;
-    const payment = { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 };
-
-    for (const color of GEM_COLORS) {
-      const rawCost = card.cost[color] || 0;
-      const netCost = Math.max(0, rawCost - (bonuses[color] || 0));
-      const paidWithColor = Math.min(player.tokens[color], netCost);
-      payment[color] = paidWithColor;
-      goldNeeded += (netCost - paidWithColor);
-    }
-
-    if (goldNeeded > player.tokens.gold) {
-      return cb && cb({ ok: false, error: 'Token permata & emas tidak mencukupi.' });
-    }
-    payment.gold = goldNeeded;
-
-    for (const color of [...GEM_COLORS, 'gold']) {
-      player.tokens[color] -= payment[color];
-      g.bank[color] += payment[color];
-    }
-
-    if (source === 'board') {
-      const idx = g.board[tier].findIndex(c => c.id === cardId);
-      if (g.decks[tier].length > 0) {
-        g.board[tier][idx] = g.decks[tier].pop();
-      } else {
-        g.board[tier].splice(idx, 1);
-      }
+    if (getTotalTokens(activePlayer) > 10) {
+      g.phase = 'DISCARD';
     } else {
-      player.reserved = player.reserved.filter(c => c.id !== cardId);
+      advanceTurnOrCheckEnd(room);
     }
 
-    delete card.fromDeck;
-    player.cards.push(card);
-    player.points += card.points;
-
-    g.logs.push(`🏛️ ${player.name} membeli kartu Tier ${card.tier} (+${card.bonus}${card.points ? `, +${card.points} poin` : ''}).`);
-    endTurnSequence(room);
-    if (cb) cb({ ok: true });
-    broadcastRoom(room);
-  });
-
-  socket.on('game:reserveCard', ({ source, tier, cardId }, cb) => {
-    const { roomCode, sessionId } = socket.data || {};
-    const room = rooms.get(roomCode);
-    if (!room || room.status !== 'playing' || room.game.phase !== 'ACTION') return;
-
-    const g = room.game;
-    const player = room.players[g.turnIndex];
-    if (player.sessionId !== sessionId) return;
-
-    if (player.reserved.length >= 3) {
-      return cb && cb({ ok: false, error: 'Maksimal 3 kartu di tangan (reserved).' });
-    }
-
-    let card = null;
-    if (source === 'board') {
-      const idx = (g.board[tier] || []).findIndex(c => c.id === cardId);
-      if (idx === -1) return cb && cb({ ok: false, error: 'Kartu tidak tersedia.' });
-      card = g.board[tier][idx];
-      if (g.decks[tier].length > 0) {
-        g.board[tier][idx] = g.decks[tier].pop();
-      } else {
-        g.board[tier].splice(idx, 1);
-      }
-    } else if (source === 'deck') {
-      if (!g.decks[tier] || g.decks[tier].length === 0) {
-        return cb && cb({ ok: false, error: 'Dek sudah habis.' });
-      }
-      card = g.decks[tier].pop();
-      card.fromDeck = true;
-    }
-
-    player.reserved.push(card);
-    let gotGold = false;
-    if (g.bank.gold > 0) {
-      g.bank.gold -= 1;
-      player.tokens.gold += 1;
-      gotGold = true;
-    }
-
-    g.logs.push(`📜 ${player.name} mem-booking kartu Tier ${card.tier}${gotGold ? ' (+1 Emas)' : ''}.`);
-    endTurnSequence(room);
-    if (cb) cb({ ok: true });
+    cb?.({ ok: true });
     broadcastRoom(room);
   });
 
   socket.on('game:discardGems', ({ discard }, cb) => {
-    const { roomCode, sessionId } = socket.data || {};
-    const room = rooms.get(roomCode);
-    if (!room || room.status !== 'playing' || room.game.phase !== 'DISCARD') return;
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.game?.phase !== 'DISCARD') return;
+    const activePlayer = room.players[room.game.turnIndex];
+    if (activePlayer.sessionId !== socket.data.sessionId) return;
 
-    const g = room.game;
-    const player = room.players[g.turnIndex];
-    if (player.sessionId !== sessionId) return;
+    const totalBefore = getTotalTokens(activePlayer);
+    const excess = totalBefore - 10;
+    let returned = 0;
 
-    const totalCurrent = getTotalTokens(player);
-    const totalDiscard = Object.values(discard || {}).reduce((a, b) => a + b, 0);
-    if (totalCurrent - totalDiscard !== 10) {
-      return cb && cb({ ok: false, error: 'Sisa token harus tepat 10.' });
+    for (const [color, count] of Object.entries(discard || {})) {
+      if (count > 0) {
+        if ((activePlayer.tokens[color] || 0) < count) {
+          return cb?.({ ok: false, error: 'Jumlah token tidak mencukupi.' });
+        }
+        returned += count;
+      }
+    }
+
+    if (returned !== excess) {
+      return cb?.({ ok: false, error: `Kembalikan tepat ${excess} token.` });
     }
 
     for (const [color, count] of Object.entries(discard)) {
       if (count > 0) {
-        if ((player.tokens[color] || 0) < count) return;
-        player.tokens[color] -= count;
-        g.bank[color] += count;
+        activePlayer.tokens[color] -= count;
+        room.game.bank[color] += count;
       }
     }
 
-    g.logs.push(`⚖️ ${player.name} mengembalikan ${totalDiscard} token berlebih.`);
-    endTurnSequence(room);
-    if (cb) cb({ ok: true });
+    room.game.log.push(`${activePlayer.name} mengembalikan ${excess} token berlebih.`);
+    advanceTurnOrCheckEnd(room);
+    cb?.({ ok: true });
     broadcastRoom(room);
   });
 
-  socket.on('game:chooseNoble', ({ nobleId }) => {
-    const { roomCode, sessionId } = socket.data || {};
-    const room = rooms.get(roomCode);
-    if (!room || room.status !== 'playing' || room.game.phase !== 'NOBLE_CHOICE') return;
-
+  socket.on('game:reserveCard', ({ source, tier, cardId }, cb) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.game?.phase !== 'ACTION') return;
     const g = room.game;
-    const player = room.players[g.turnIndex];
-    if (player.sessionId !== sessionId) return;
+    const activePlayer = room.players[g.turnIndex];
+    if (activePlayer.sessionId !== socket.data.sessionId) return;
 
-    const noble = g.pendingNobles.find(n => n.id === nobleId);
+    if (activePlayer.reserved.length >= 3) {
+      return cb?.({ ok: false, error: 'Maksimal 3 kartu booking.' });
+    }
+
+    let reservedCard = null;
+    if (source === 'board') {
+      const idx = g.board[tier]?.findIndex(c => c.id === cardId);
+      if (idx === -1 || idx === undefined) return cb?.({ ok: false, error: 'Kartu tidak ditemukan.' });
+      reservedCard = g.board[tier][idx];
+      const replacement = g.decks[tier].shift();
+      if (replacement) g.board[tier][idx] = replacement;
+      else g.board[tier].splice(idx, 1);
+    } else if (source === 'deck') {
+      if (!g.decks[tier] || g.decks[tier].length === 0) {
+        return cb?.({ ok: false, error: 'Dek kartu kosong.' });
+      }
+      reservedCard = g.decks[tier].shift();
+    }
+
+    activePlayer.reserved.push(reservedCard);
+    if (g.bank.gold > 0) {
+      g.bank.gold -= 1;
+      activePlayer.tokens.gold += 1;
+    }
+
+    g.log.push(`${activePlayer.name} mem-booking kartu Tier ${tier}.`);
+
+    if (getTotalTokens(activePlayer) > 10) {
+      g.phase = 'DISCARD';
+    } else {
+      advanceTurnOrCheckEnd(room);
+    }
+
+    cb?.({ ok: true });
+    broadcastRoom(room);
+  });
+
+  socket.on('game:buyCard', ({ source, tier, cardId }, cb) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.game?.phase !== 'ACTION') return;
+    const g = room.game;
+    const activePlayer = room.players[g.turnIndex];
+    if (activePlayer.sessionId !== socket.data.sessionId) return;
+
+    let card = null;
+    let boardIdx = -1;
+    let resIdx = -1;
+
+    if (source === 'board') {
+      boardIdx = g.board[tier]?.findIndex(c => c.id === cardId);
+      if (boardIdx === -1 || boardIdx === undefined) return cb?.({ ok: false, error: 'Kartu tidak tersedia.' });
+      card = g.board[tier][boardIdx];
+    } else if (source === 'reserved') {
+      resIdx = activePlayer.reserved.findIndex(c => c.id === cardId);
+      if (resIdx === -1) return cb?.({ ok: false, error: 'Kartu booking tidak ditemukan.' });
+      card = activePlayer.reserved[resIdx];
+    }
+
+    const bonuses = getPlayerBonuses(activePlayer);
+    const payment = { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 };
+    let goldNeeded = 0;
+
+    for (const color of GEMS) {
+      const rawCost = card.cost[color] || 0;
+      const effectiveCost = Math.max(0, rawCost - (bonuses[color] || 0));
+      if (activePlayer.tokens[color] >= effectiveCost) {
+        payment[color] = effectiveCost;
+      } else {
+        payment[color] = activePlayer.tokens[color];
+        goldNeeded += effectiveCost - activePlayer.tokens[color];
+      }
+    }
+
+    if (goldNeeded > activePlayer.tokens.gold) {
+      return cb?.({ ok: false, error: 'Token permata Anda belum mencukupi untuk membeli kartu ini.' });
+    }
+    payment.gold = goldNeeded;
+
+    for (const color of ALL_TOKENS) {
+      activePlayer.tokens[color] -= payment[color];
+      g.bank[color] += payment[color];
+    }
+
+    if (source === 'board') {
+      const replacement = g.decks[tier].shift();
+      if (replacement) g.board[tier][boardIdx] = replacement;
+      else g.board[tier].splice(boardIdx, 1);
+    } else {
+      activePlayer.reserved.splice(resIdx, 1);
+    }
+
+    activePlayer.cards.push(card);
+    activePlayer.points += card.points;
+    g.log.push(`${activePlayer.name} membeli kartu ${card.bonus.toUpperCase()} (${card.points} poin).`);
+
+    checkNoblesAfterPurchase(room, activePlayer);
+    cb?.({ ok: true });
+    broadcastRoom(room);
+  });
+
+  socket.on('game:chooseNoble', ({ nobleId }, cb) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.game?.phase !== 'NOBLE_CHOICE') return;
+    const activePlayer = room.players[room.game.turnIndex];
+    if (activePlayer.sessionId !== socket.data.sessionId) return;
+
+    const noble = room.game.pendingNobles.find(n => n.id === nobleId);
     if (!noble) return;
 
-    g.nobles = g.nobles.filter(n => n.id !== noble.id);
-    player.nobles.push(noble);
-    player.points += noble.points;
-    g.pendingNobles = [];
-    g.logs.push(`👑 ${player.name} memilih kunjungan ${noble.name} (+3 Poin)!`);
+    room.game.nobles = room.game.nobles.filter(n => n.id !== noble.id);
+    activePlayer.nobles.push(noble);
+    activePlayer.points += noble.points;
+    room.game.pendingNobles = [];
+    room.game.log.push(`👑 Bangsawan ${noble.name} mengunjungi ${activePlayer.name} (+3 poin)!`);
 
-    advanceTurnOrFinish(room);
+    advanceTurnOrCheckEnd(room);
+    cb?.({ ok: true });
     broadcastRoom(room);
-  });
-
-  socket.on('room:emote', ({ emote }) => {
-    const { roomCode, sessionId } = socket.data || {};
-    if (!roomCode) return;
-    io.to(roomCode).emit('room:emoteBroadcast', { sessionId, emote });
   });
 
   socket.on('disconnect', () => {
-    const { roomCode, sessionId } = socket.data || {};
-    const room = rooms.get(roomCode);
+    const room = rooms.get(socket.data.roomCode);
     if (!room) return;
-    const player = room.players.find(p => p.sessionId === sessionId);
-    if (player) {
-      player.connected = false;
+    const p = room.players.find(x => x.sessionId === socket.data.sessionId);
+    if (p) {
+      p.connected = false;
       broadcastRoom(room);
     }
   });
 });
-
-// Pembersih otomatis room tidak aktif (> 2 jam) agar memori PC tetap ringan
-setInterval(() => {
-  const now = Date.now();
-  for (const [code, room] of rooms.entries()) {
-    if (now - room.lastActivity > 2 * 60 * 60 * 1000) {
-      rooms.delete(code);
-    }
-  }
-}, 30 * 60 * 1000);
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {

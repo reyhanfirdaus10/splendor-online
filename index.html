@@ -146,6 +146,12 @@
     .btn-primary:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
     .btn-secondary { background: rgba(229, 184, 105, 0.1); color: var(--gold-bright); }
     .btn-secondary:hover:not(:disabled) { background: rgba(229, 184, 105, 0.2); }
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(220, 38, 38, 0.35); color: #fff; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .room-header-box {
@@ -182,11 +188,20 @@
       gap: 10px;
     }
 
+    @keyframes turnFlash {
+      0% { transform: scale(1); text-shadow: 0 0 0 transparent; }
+      35% { transform: scale(1.08); text-shadow: 0 0 16px #fde047; color: #fde047; }
+      100% { transform: scale(1); text-shadow: 0 0 6px rgba(74, 222, 128, 0.4); }
+    }
+    .turn-flash-anim {
+      animation: turnFlash 0.8s ease;
+    }
+
     /* ================= OPPONENTS TACTILE TABLEAU (MATCHING PLAYER UI) ================= */
-    .opponents-strip { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
+    .opponents-strip { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
     .opp-card {
-      display: flex; align-items: center; gap: 10px;
-      padding: 6px 11px; border-radius: 11px;
+      display: flex; align-items: center; gap: 9px;
+      padding: 5px 10px; border-radius: 11px;
       background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
       font-size: 0.78rem; transition: 0.2s;
     }
@@ -195,27 +210,27 @@
       box-shadow: 0 0 14px rgba(229, 184, 105, 0.35);
       background: rgba(229, 184, 105, 0.12);
     }
-    .opp-card.offline { opacity: 0.45; }
+    .opp-card.offline, .opp-card.surrendered { opacity: 0.42; }
 
     .opp-tableau {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       align-items: flex-end;
     }
     .opp-col {
-      width: 24px;
+      width: 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
     }
     .opp-card-stack {
-      width: 22px;
+      width: 20px;
       position: relative;
     }
     .opp-mini-card {
-      width: 22px;
-      height: 28px;
+      width: 20px;
+      height: 26px;
       border-radius: 4px;
       border: 1px solid rgba(255,255,255,0.75);
       position: absolute;
@@ -226,40 +241,67 @@
       box-shadow: 0 2px 4px rgba(0,0,0,0.85);
     }
     .opp-empty-card {
-      width: 22px;
-      height: 28px;
+      width: 20px;
+      height: 26px;
       border-radius: 4px;
       border: 1px dashed rgba(255,255,255,0.16);
       background: rgba(0,0,0,0.22);
     }
 
-    /* Mini Token Stack untuk Lawan */
     .opp-coin-wrap {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .opp-empty-coin {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       border: 1px dashed rgba(255,255,255,0.15);
     }
     .opp-coin-disc {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       border-radius: 50%;
       border: 1.5px dashed rgba(255,255,255,0.75);
       box-shadow: 0 2px 0 #120b08, 0 3px 5px rgba(0,0,0,0.8);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 900;
       position: relative;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-ctrl-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.06);
+      color: var(--text-main);
+      transition: 0.15s;
+    }
+    .hud-ctrl-btn:hover { filter: brightness(1.15); }
+    .hud-btn-surrender {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .hud-btn-end {
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.18);
     }
 
     /* 2.5D Tabletop Arena */
@@ -424,7 +466,7 @@
     }
 
     .card-slot:hover .dev-card-inner {
-      transform: rotateX(-10deg) translateY(-10px) scale(1.22);
+      transform: rotateX(-10deg) translateY(-10px) scale(1.24);
       box-shadow: 0 22px 35px rgba(0,0,0,0.9), 0 0 0 1.5px var(--gold-bright);
     }
 
@@ -464,18 +506,38 @@
     .card-actions-hover {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.85) 62%);
+      background: linear-gradient(180deg, rgba(10,7,5,0.2) 0%, rgba(10,7,5,0.9) 62%);
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-      gap: 5px;
+      gap: 4px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.14s ease;
       z-index: 5;
-      padding: 7px;
+      padding: 6px;
     }
     .card-slot:hover .card-actions-hover {
       opacity: 1;
       pointer-events: auto;
+    }
+
+    .missing-cost-box {
+      width: 100%;
+      background: rgba(15, 10, 7, 0.92);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      border-radius: 6px;
+      padding: 3px 4px;
+      text-align: center;
+      font-size: 0.58rem;
+      line-height: 1.25;
+      color: #fca5a5;
+    }
+    .missing-pill {
+      display: inline-block;
+      padding: 0 4px;
+      margin: 1px;
+      border-radius: 4px;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.65);
     }
 
     .mini-act-btn {
@@ -513,7 +575,6 @@
       border-radius: 12px;
     }
 
-    /* 6 Kolom Tumpukan Kartu + Koin Menyatu */
     .player-unified-tableau {
       display: flex;
       gap: 14px;
@@ -578,7 +639,6 @@
       z-index: 2;
     }
 
-    /* Tumpukan Koin 3D di Bawah Setiap Kolom */
     .coin-stack-slot {
       width: 46px;
       height: 46px;
@@ -660,10 +720,10 @@
       box-shadow: 0 12px 30px rgba(0,0,0,0.85); z-index: 60;
     }
 
-    .emote-bar { display: flex; gap: 6px; }
+    .emote-bar { display: flex; gap: 4px; }
     .emote-btn {
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 1rem;
+      border-radius: 7px; padding: 3px 6px; cursor: pointer; font-size: 0.9rem;
     }
     .emote-btn:hover { background: rgba(229, 184, 105, 0.25); }
 
@@ -686,7 +746,8 @@
     }
     .modal-box {
       background: #1c130e; border: 2px solid var(--gold);
-      border-radius: 16px; padding: 24px; max-width: 440px; width: 92%; text-align: center;
+      border-radius: 16px; padding: 24px; max-width: 460px; width: 92%; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.9);
     }
   </style>
 </head>
@@ -746,7 +807,10 @@
           <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Kode Party Room</div>
           <div class="room-code-text" id="display-room-code">GEM-XXX</div>
         </div>
-        <button class="btn btn-secondary" onclick="copyRoomCode()">Salin Kode</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-secondary" style="padding:8px 12px; font-size:0.8rem;" onclick="copyRoomCode()">Salin Kode</button>
+          <button class="btn btn-danger" style="padding:8px 12px; font-size:0.8rem;" onclick="leaveRoom()">Keluar Room</button>
+        </div>
       </div>
 
       <div style="font-size:0.8rem; color:var(--gold); margin-bottom:8px; text-transform:uppercase;">
@@ -764,19 +828,24 @@
   <!-- ================= GAME SCREEN ================= -->
   <div id="game-screen">
     <div class="top-hud">
-      <div style="display:flex; align-items:center; gap:10px;">
+      <div style="display:flex; align-items:center; gap:8px;">
         <span style="font-family:Georgia,serif; font-weight:800; color:var(--gold-bright);">SPLENDOR</span>
-        <span id="hud-room-code" style="font-family:monospace; font-size:0.8rem; padding:2px 8px; border:1px solid var(--border-gold); border-radius:6px;"></span>
-        <span id="turn-banner" style="font-size:0.85rem; font-weight:700; color:#4ade80;"></span>
+        <span id="hud-room-code" style="font-family:monospace; font-size:0.78rem; padding:2px 7px; border:1px solid var(--border-gold); border-radius:6px;"></span>
+        <span id="turn-banner" style="font-size:0.84rem; font-weight:700; color:#4ade80;"></span>
       </div>
 
       <div class="opponents-strip" id="opponents-strip"></div>
 
-      <div class="emote-bar">
-        <button class="emote-btn" onclick="sendEmote('🥂')">🥂</button>
-        <button class="emote-btn" onclick="sendEmote('👏')">👏</button>
-        <button class="emote-btn" onclick="sendEmote('😱')">😱</button>
-        <button class="emote-btn" onclick="sendEmote('💎')">💎</button>
+      <div class="hud-controls">
+        <div class="emote-bar">
+          <button class="emote-btn" onclick="sendEmote('🥂')">🥂</button>
+          <button class="emote-btn" onclick="sendEmote('👏')">👏</button>
+          <button class="emote-btn" onclick="sendEmote('😱')">😱</button>
+          <button class="emote-btn" onclick="sendEmote('💎')">💎</button>
+        </div>
+        <button id="btn-surrender" class="hud-ctrl-btn hud-btn-surrender" onclick="confirmSurrender()" title="Menyerah dari pertandingan ini">🏳️ Surrender</button>
+        <button id="btn-host-end" class="hud-ctrl-btn hud-btn-end" onclick="confirmForceEnd()" style="display:none;" title="Akhiri pertandingan sekarang (Khusus Host)">🛑 Akhiri</button>
+        <button class="hud-ctrl-btn" onclick="confirmLeaveRoom()" title="Keluar dari room">🚪 Keluar</button>
       </div>
     </div>
 
@@ -793,7 +862,7 @@
       </div>
     </div>
 
-    <!-- Floating Draft Bar (Token Permata & Mode Booking Emas) -->
+    <!-- Floating Draft Bar -->
     <div class="draft-floating-bar" id="draft-bar">
       <span id="draft-label" style="font-size:0.82rem; color:var(--gold-bright);"></span>
       <button id="btn-confirm-gems" class="btn btn-primary" style="padding:6px 14px; font-size:0.8rem;" onclick="confirmTakeGems()">Ambil Token</button>
@@ -811,10 +880,8 @@
         <div style="font-size:0.72rem; color:var(--gold); margin-top:2px;">🪙 Total Koin: <strong id="my-token-total">0</strong>/10</div>
       </div>
 
-      <!-- 6 Kolom Tumpukan Kartu & Koin Menyatu (5 Warna + Emas) -->
       <div class="player-unified-tableau" id="my-unified-tableau"></div>
 
-      <!-- Kanan: Kartu Booking (Reserved) -->
       <div>
         <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:4px;">
           Kartu Booking (<span id="my-res-count">0</span>/3)
@@ -874,6 +941,7 @@
   let currentRoom = null;
   let draftGems = {};
   let isBookingMode = false;
+  let wasMyTurn = false;
 
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playChime(freq = 520, dur = 0.12) {
@@ -890,6 +958,12 @@
       osc.start();
       osc.stop(audioCtx.currentTime + dur);
     } catch (e) {}
+  }
+
+  // Lonceng dua nada khusus saat giliran pemain tiba
+  function playTurnNotification() {
+    playChime(587.33, 0.14); // D5
+    setTimeout(() => playChime(880, 0.22), 130); // A5
   }
 
   function gemSVG(color, size = 22) {
@@ -1114,11 +1188,59 @@
   }
   function sendEmote(emote) { socket.emit('room:emote', { emote }); }
 
+  // ================= SURRENDER, FORCE END, LEAVE & REMATCH =================
+  function confirmSurrender() {
+    if (!currentRoom || currentRoom.game?.phase === 'GAME_OVER') return;
+    const me = currentRoom.players.find(p => p.sessionId === sessionId);
+    if (me?.surrendered) return;
+    if (confirm('Yakin ingin menyerah (Surrender)? Semua koinmu akan dikembalikan ke bank dan giliranmu akan dilewati.')) {
+      socket.emit('game:surrender', (res) => {
+        if (res && !res.ok) alert(res.error);
+      });
+    }
+  }
+
+  function confirmForceEnd() {
+    if (!currentRoom || currentRoom.hostSessionId !== sessionId) return;
+    if (confirm('Akhiri pertandingan sekarang untuk semua pemain? (Setelahnya kamu bisa memilih Main Lagi atau Keluar Room)')) {
+      socket.emit('game:forceEnd', (res) => {
+        if (res && !res.ok) alert(res.error);
+      });
+    }
+  }
+
+  function confirmLeaveRoom() {
+    if (confirm('Keluar dari room ini dan kembali ke lobi utama?')) {
+      leaveRoom();
+    }
+  }
+
+  function leaveRoom() {
+    socket.emit('room:leave', () => {
+      localStorage.removeItem('splendor_room_code');
+      currentRoom = null;
+      wasMyTurn = false;
+      document.getElementById('action-modal').style.display = 'none';
+      document.getElementById('game-screen').style.display = 'none';
+      document.getElementById('lobby-screen').style.display = 'flex';
+      document.getElementById('entry-panel').style.display = 'block';
+      document.getElementById('waiting-panel').style.display = 'none';
+    });
+  }
+
+  function restartMatch() {
+    socket.emit('room:restart', (res) => {
+      if (res && !res.ok) alert(res.error);
+      else playChime(660, 0.16);
+    });
+  }
+
   socket.on('room:update', (room) => {
     currentRoom = room;
     isBookingMode = false;
     draftGems = {};
     if (room.status === 'lobby') {
+      wasMyTurn = false;
       renderLobby(room);
     } else {
       renderGame(room);
@@ -1178,14 +1300,34 @@
     return b;
   }
 
-  function canAfford(player, card) {
+  // Hitung rincian kekurangan biaya kartu
+  function getMissingBreakdown(player, card) {
     const bonuses = getBonuses(player);
-    let goldNeeded = 0;
+    const missing = {};
+    let totalShortfall = 0;
+
     for (const c of GEM_LIST) {
-      const need = Math.max(0, (card.cost[c] || 0) - (bonuses[c] || 0));
-      if (player.tokens[c] < need) goldNeeded += (need - player.tokens[c]);
+      const needAfterDiscount = Math.max(0, (card.cost[c] || 0) - (bonuses[c] || 0));
+      const short = Math.max(0, needAfterDiscount - (player.tokens[c] || 0));
+      if (short > 0) {
+        missing[c] = short;
+        totalShortfall += short;
+      }
     }
-    return goldNeeded <= player.tokens.gold;
+
+    const goldLeftAfterCovering = (player.tokens.gold || 0) - totalShortfall;
+    const affordable = goldLeftAfterCovering >= 0;
+
+    return {
+      affordable,
+      missing,
+      goldNeeded: Math.max(0, totalShortfall),
+      netShortfallAfterGold: Math.max(0, -goldLeftAfterCovering)
+    };
+  }
+
+  function canAfford(player, card) {
+    return getMissingBreakdown(player, card).affordable;
   }
 
   function renderGemBankOnly(room) {
@@ -1209,7 +1351,6 @@
     }).join('');
   }
 
-  // Helper merender tumpukan koin 3D (kosong jika 0, tanpa angka jika 1, bertumpuk + angka jika > 1)
   function renderPlayerCoinStack(color, qty) {
     if (!qty || qty <= 0) {
       return `
@@ -1240,35 +1381,31 @@
     `;
   }
 
-  // Helper merender kolom kartu + koin mini untuk lawan di Top HUD
   function renderOpponentTableau(opp) {
     return ALL_GEMS.map(color => {
       const isGold = color === 'gold';
       const group = isGold ? [] : opp.cards.filter(c => c.bonus === color);
       const tokenQty = opp.tokens[color] || 0;
 
-      // Bagian atas: Tumpukan kartu mini (untuk 5 warna permata)
       let topCardHTML = '';
       if (!isGold) {
         if (group.length === 0) {
           topCardHTML = `<div class="opp-empty-card"></div>`;
         } else {
           const vis = Math.min(group.length, 4);
-          const stackH = 28 + (vis - 1) * 5;
+          const stackH = 26 + (vis - 1) * 5;
           let cardsStr = '';
           for (let i = 0; i < vis; i++) {
             cardsStr += `<div class="opp-mini-card c-${color}" style="top: ${i * 5}px; z-index: ${i + 1};">
-              ${i === vis - 1 ? `<span style="font-size:0.65rem; font-weight:900;">${group.length}</span>` : ''}
+              ${i === vis - 1 ? `<span style="font-size:0.62rem; font-weight:900;">${group.length}</span>` : ''}
             </div>`;
           }
           topCardHTML = `<div class="opp-card-stack" style="height: ${stackH}px;">${cardsStr}</div>`;
         }
       } else {
-        // Kolom Emas menampilkan indikator kartu booking lawan
-        topCardHTML = `<div class="opp-empty-card" style="border-color:rgba(253,224,71,0.4); display:flex; align-items:center; justify-content:center; font-size:0.62rem; color:#fde047;" title="Kartu Booking Lawan">📜${opp.reserved.length}</div>`;
+        topCardHTML = `<div class="opp-empty-card" style="border-color:rgba(253,224,71,0.4); display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:#fde047;" title="Kartu Booking Lawan">📜${opp.reservedCount}</div>`;
       }
 
-      // Bagian bawah: Koin mini lawan (kosong jika 0, tanpa angka jika 1, bertumpuk + angka jika > 1)
       let bottomCoinHTML = '';
       if (tokenQty <= 0) {
         bottomCoinHTML = `<div class="opp-coin-wrap"><div class="opp-empty-coin"></div></div>`;
@@ -1299,28 +1436,44 @@
     const g = room.game;
     const me = room.players.find(p => p.sessionId === sessionId);
     const activePlayer = room.players[g.turnIndex];
-    const isMyTurn = activePlayer.sessionId === sessionId && g.phase === 'ACTION';
+    const isMyTurn = activePlayer.sessionId === sessionId && g.phase === 'ACTION' && !me.surrendered;
+
+    // Bunyi lonceng notifikasi saat giliran berpindah ke kamu
+    if (isMyTurn && !wasMyTurn) {
+      playTurnNotification();
+      const banner = document.getElementById('turn-banner');
+      banner.classList.remove('turn-flash-anim');
+      void banner.offsetWidth;
+      banner.classList.add('turn-flash-anim');
+    }
+    wasMyTurn = isMyTurn;
+
+    // Kontrol HUD Host & Surrender
+    document.getElementById('btn-host-end').style.display = (me.isHost && g.phase !== 'GAME_OVER') ? 'inline-block' : 'none';
+    document.getElementById('btn-surrender').style.display = (!me.surrendered && g.phase !== 'GAME_OVER') ? 'inline-block' : 'none';
 
     document.getElementById('hud-room-code').textContent = room.code;
     document.getElementById('turn-banner').textContent =
       g.phase === 'GAME_OVER'
         ? '🏆 PERMAINAN SELESAI'
-        : isMyTurn
-          ? (isBookingMode ? '🪙 PILIH KARTU UNTUK BOOKING!' : '✨ GILIRAN KAMU!')
-          : `⏳ Giliran ${activePlayer.name}...`;
+        : me.surrendered
+          ? '🏳️ Kamu Menyerah (Menonton)'
+          : isMyTurn
+            ? (isBookingMode ? '🪙 PILIH KARTU UNTUK BOOKING!' : '✨ GILIRAN KAMU!')
+            : `⏳ Giliran ${activePlayer.name}...`;
 
-    // Render Lawan dengan Visual Tumpukan Kartu & Koin seperti Papan Sendiri
     const oppStrip = document.getElementById('opponents-strip');
     oppStrip.innerHTML = room.players
       .filter(p => p.sessionId !== sessionId)
       .map(p => {
-        const isTurn = activePlayer.sessionId === p.sessionId;
+        const isTurn = activePlayer.sessionId === p.sessionId && g.phase !== 'GAME_OVER';
         return `
-          <div class="opp-card ${isTurn ? 'active-turn' : ''} ${!p.connected ? 'offline' : ''}">
-            <div style="display:flex; flex-direction:column; align-items:center; min-width:56px;">
-              <div style="font-size:1.35rem; line-height:1;">${p.avatar}</div>
-              <strong style="font-size:0.75rem; margin-top:2px;">${p.name}</strong>
-              <span style="color:var(--gold-bright); font-weight:900; font-size:0.8rem;">${p.points} Poin</span>
+          <div class="opp-card ${isTurn ? 'active-turn' : ''} ${!p.connected ? 'offline' : ''} ${p.surrendered ? 'surrendered' : ''}">
+            <div style="display:flex; flex-direction:column; align-items:center; min-width:54px;">
+              <div style="font-size:1.3rem; line-height:1;">${p.avatar}</div>
+              <strong style="font-size:0.74rem; margin-top:2px;">${p.name}</strong>
+              <span style="color:var(--gold-bright); font-weight:900; font-size:0.78rem;">${p.points} Poin</span>
+              ${p.surrendered ? '<span style="font-size:0.62rem; color:#fca5a5;">🏳️ Surrender</span>' : ''}
             </div>
             <div class="opp-tableau">
               ${renderOpponentTableau(p)}
@@ -1332,7 +1485,6 @@
     renderGemBankOnly(room);
     updateDraftBar();
 
-    // Render Bangsawan
     const noblesRow = document.getElementById('nobles-row');
     noblesRow.innerHTML = g.nobles.map(n => `
       <div class="noble-slot" title="${n.name}">
@@ -1346,7 +1498,7 @@
       </div>
     `).join('');
 
-    // Render 3 Tier Kartu & Dek (Tanpa Tombol Booking; Klik Kartu saat Mode Booking untuk Reserve)
+    // Render 3 Tier Kartu dengan Cost Breakdown Tooltip saat Hover
     [3, 2, 1].forEach(tier => {
       const row = document.getElementById(`tier-row-${tier}`);
       const deckCount = g.deckCounts[tier];
@@ -1361,8 +1513,39 @@
       `;
 
       const cardsHTML = g.board[tier].map(card => {
-        const affordable = isMyTurn && !isBookingMode && canAfford(me, card);
+        const breakdown = getMissingBreakdown(me, card);
+        const affordable = isMyTurn && !isBookingMode && breakdown.affordable;
         const bookingTargetClass = (isMyTurn && isBookingMode) ? 'booking-target' : '';
+
+        // Bangun tampilan rincian kekurangan token saat kartu di-hover
+        const missingEntries = Object.entries(breakdown.missing);
+        let hoverOverlayHTML = '';
+        if (!isBookingMode) {
+          if (affordable) {
+            const goldNote = breakdown.goldNeeded > 0
+              ? `<div style="font-size:0.56rem; color:#fde047; margin-bottom:2px;">Pakai ${breakdown.goldNeeded} Emas</div>`
+              : '';
+            hoverOverlayHTML = `
+              <div class="card-actions-hover">
+                ${goldNote}
+                <button class="mini-act-btn act-buy" onclick="event.stopPropagation(); buyCard('board', ${tier}, '${card.id}')">Beli</button>
+              </div>
+            `;
+          } else if (missingEntries.length > 0) {
+            const pills = missingEntries
+              .map(([c, amt]) => `<span class="missing-pill c-${c}">-${amt}</span>`)
+              .join('');
+            hoverOverlayHTML = `
+              <div class="card-actions-hover">
+                <div class="missing-cost-box">
+                  <div style="font-weight:700; margin-bottom:2px;">Kurang:</div>
+                  <div>${pills}</div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
         return `
           <div class="card-slot ${bookingTargetClass}" onclick="handleBoardCardClick(${tier}, '${card.id}')">
             <div class="dev-card-inner ${affordable ? 'affordable' : ''}">
@@ -1374,11 +1557,7 @@
               <div class="card-costs">
                 ${Object.entries(card.cost).map(([c, amt]) => `<div class="cost-bubble c-${c}">${amt}</div>`).join('')}
               </div>
-              ${(isMyTurn && !isBookingMode) ? `
-                <div class="card-actions-hover">
-                  <button class="mini-act-btn act-buy" onclick="event.stopPropagation(); buyCard('board', ${tier}, '${card.id}')">Beli</button>
-                </div>
-              ` : ''}
+              ${hoverOverlayHTML}
             </div>
           </div>
         `;
@@ -1388,7 +1567,7 @@
     });
 
     // ================= RENDER PLAYER MAT (KARTU + KOIN BERTUMPUK) =================
-    document.getElementById('my-name-label').textContent = `${me.avatar} ${me.name}`;
+    document.getElementById('my-name-label').textContent = `${me.avatar} ${me.name}${me.surrendered ? ' (Surrender)' : ''}`;
     document.getElementById('my-points').textContent = me.points;
     document.getElementById('my-nobles-count').textContent = `👑 ${me.nobles.length} Bangsawan`;
 
@@ -1460,9 +1639,15 @@
     // Render Kartu Booking (Reserved)
     document.getElementById('my-res-count').textContent = me.reserved.length;
     document.getElementById('my-reserved-hand').innerHTML = me.reserved.map(rc => {
-      const aff = isMyTurn && !isBookingMode && canAfford(me, rc);
+      const breakdown = getMissingBreakdown(me, rc);
+      const aff = isMyTurn && !isBookingMode && breakdown.affordable;
+      const missingStr = Object.entries(breakdown.missing).map(([c, a]) => `${a} ${c}`).join(', ');
+      const titleHint = aff
+        ? 'Klik untuk membeli kartu booking ini'
+        : `Kurang: ${missingStr || 'bukan giliranmu'}`;
+
       return `
-        <div class="res-slot" onclick="${(isMyTurn && !isBookingMode) ? `buyCard('reserved', ${rc.tier}, '${rc.id}')` : ''}" title="Klik untuk beli kartu booking ini">
+        <div class="res-slot" onclick="${aff ? `buyCard('reserved', ${rc.tier}, '${rc.id}')` : ''}" title="${titleHint}">
           <div class="res-physical-card ${aff ? 'affordable' : ''}">
             ${cardIllustrationSVG(rc)}
             <div class="owned-card-strip">
@@ -1487,8 +1672,8 @@
     if (active.sessionId !== sessionId) return;
 
     const me = currentRoom.players.find(p => p.sessionId === sessionId);
+    if (me?.surrendered) return;
 
-    // Klik Token Emas = Toggle Mode Booking (seperti mengambil 1 koin emas lalu memilih kartu)
     if (color === 'gold') {
       if (!isBookingMode && me.reserved.length >= 3) {
         return alert('Kartu booking sudah maksimal (3 kartu).');
@@ -1500,7 +1685,6 @@
       return;
     }
 
-    // Jika sedang dalam mode booking lalu klik permata warna biasa, otomatis keluar dari mode booking
     if (isBookingMode) {
       isBookingMode = false;
     }
@@ -1644,16 +1828,33 @@
       `;
     } else if (g.phase === 'GAME_OVER') {
       modal.style.display = 'flex';
-      const sorted = [...room.players].sort((a, b) => b.points - a.points || a.cards.length - b.cards.length);
+      const sorted = [...room.players].sort((a, b) => {
+        if (a.surrendered !== b.surrendered) return a.surrendered ? 1 : -1;
+        return b.points - a.points || a.cards.length - b.cards.length;
+      });
+      const reasonHTML = g.endReason
+        ? `<p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">${g.endReason}</p>`
+        : '';
+
+      const hostControlsHTML = me.isHost
+        ? `<button class="btn btn-primary" onclick="restartMatch()">🔄 Main Lagi (Ronde Baru)</button>`
+        : `<div style="font-size:0.78rem; color:var(--gold); margin-bottom:6px;">Menunggu Host memulai ronde baru...</div>`;
+
       box.innerHTML = `
-        <h2 style="color:var(--gold-bright); font-family:Georgia,serif; margin-bottom:12px;">🏆 Hasil Akhir</h2>
-        ${sorted.map((p, i) => `
-          <div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.1);">
-            <span>#${i + 1} ${p.avatar} ${p.name}</span>
-            <strong>${p.points} Poin (${p.cards.length} kartu)</strong>
-          </div>
-        `).join('')}
-        <button class="btn btn-primary" style="margin-top:16px;" onclick="localStorage.removeItem('splendor_room_code'); location.reload();">Kembali ke Lobi</button>
+        <h2 style="color:var(--gold-bright); font-family:Georgia,serif; margin-bottom:6px;">🏆 Hasil Akhir</h2>
+        ${reasonHTML}
+        <div style="margin-bottom:16px;">
+          ${sorted.map((p, i) => `
+            <div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.1); ${p.surrendered ? 'opacity:0.55;' : ''}">
+              <span>#${i + 1} ${p.avatar} ${p.name} ${p.surrendered ? '(Surrender)' : ''}</span>
+              <strong>${p.points} Poin (${p.cards.length} kartu)</strong>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${hostControlsHTML}
+          <button class="btn btn-secondary" onclick="leaveRoom()">🚪 Keluar Room (Buat/Gabung Room Baru)</button>
+        </div>
       `;
     } else {
       modal.style.display = 'none';
