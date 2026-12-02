@@ -1210,7 +1210,7 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://thunder-marco-manchester-climate.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const BACKEND_URL = "https://forms-appreciated-integrate-degree.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
 
@@ -1494,59 +1494,93 @@
     `;
   }
 
-  // ================= WIKIMEDIA COMMONS RENAISSANCE ART GALLERY =================
-  const WM = "https://commons.wikimedia.org/wiki/Special:FilePath/";
+  // ================= VERIFIED WIKIMEDIA CDN & FALLBACK ART =================
+  const WM_THUMB = "https://upload.wikimedia.org/wikipedia/commons/thumb/";
 
   const CARD_PAINTINGS = {
     1: [
-      WM + "The_Silver_Foundry_by_Lucas_van_Valckenborch.jpg?width=280",
-      WM + "Lucas_van_Valckenborch_-_Mountainous_Landscape_with_Mining_and_Smelting.jpg?width=280",
-      WM + "Jan_Brueghel_the_Elder_-_Mountain_Landscape_with_Travelers.jpg?width=280",
-      WM + "Roelant_Savery_-_Rocky_Landscape_with_a_Waterfall.jpg?width=280",
-      WM + "Joos_de_Momper_-_Mountainous_Landscape_with_a_River_Valley.jpg?width=280"
+      WM_THUMB + "3/36/Lucas_van_Valckenborch_-_Mountainous_Landscape_with_Mining_and_Smelting.jpg/320px-Lucas_van_Valckenborch_-_Mountainous_Landscape_with_Mining_and_Smelting.jpg",
+      WM_THUMB + "2/2b/Jan_Brueghel_the_Elder_-_Mountain_Landscape_with_Travelers.jpg/320px-Jan_Brueghel_the_Elder_-_Mountain_Landscape_with_Travelers.jpg",
+      WM_THUMB + "1/15/Roelant_Savery_-_Rocky_Landscape_with_a_Waterfall.jpg/320px-Roelant_Savery_-_Rocky_Landscape_with_a_Waterfall.jpg",
+      WM_THUMB + "a/a5/Joos_de_Momper_-_Mountainous_Landscape_with_a_River_Valley.jpg/320px-Joos_de_Momper_-_Mountainous_Landscape_with_a_River_Valley.jpg",
+      WM_THUMB + "9/94/Pieter_Bruegel_the_Elder_-_The_Gloomy_Day_-_Google_Art_Project.jpg/320px-Pieter_Bruegel_the_Elder_-_The_Gloomy_Day_-_Google_Art_Project.jpg"
     ],
     2: [
-      WM + "Claude_Lorrain_-_Seaport_at_Sunset_-_Google_Art_Project.jpg?width=280",
-      WM + "Claude_Lorrain_-_The_Embarkation_of_the_Queen_of_Sheba.jpg?width=280",
-      WM + "Hendrick_Cornelisz._Vroom_-_Dutch_Ships_in_a_Fresh_Breeze.jpg?width=280",
-      WM + "Pieter_Bruegel_the_Elder_-_The_Harvesters_-_Google_Art_Project.jpg?width=280",
-      WM + "Quentin_Massys_-_The_Moneylender_and_his_Wife_-_WGA14231.jpg?width=280"
+      WM_THUMB + "d/d3/Claude_Lorrain_-_Seaport_at_Sunset_-_Google_Art_Project.jpg/320px-Claude_Lorrain_-_Seaport_at_Sunset_-_Google_Art_Project.jpg",
+      WM_THUMB + "a/a2/Claude_Lorrain_-_The_Embarkation_of_the_Queen_of_Sheba.jpg/320px-Claude_Lorrain_-_The_Embarkation_of_the_Queen_of_Sheba.jpg",
+      WM_THUMB + "0/0c/Hendrick_Cornelisz._Vroom_-_Dutch_Ships_in_a_Fresh_Breeze.jpg/320px-Hendrick_Cornelisz._Vroom_-_Dutch_Ships_in_a_Fresh_Breeze.jpg",
+      WM_THUMB + "8/8c/Pieter_Bruegel_the_Elder_-_The_Harvesters_-_Google_Art_Project.jpg/320px-Pieter_Bruegel_the_Elder_-_The_Harvesters_-_Google_Art_Project.jpg",
+      WM_THUMB + "5/5a/Quentin_Massys_-_The_Moneylender_and_his_Wife_-_WGA14231.jpg/320px-Quentin_Massys_-_The_Moneylender_and_his_Wife_-_WGA14231.jpg"
     ],
     3: [
-      WM + "Canaletto_-_The_Piazza_San_Marco_in_Venice.jpg?width=280",
-      WM + "Giovanni_Paolo_Pannini_-_Interior_of_St._Peter's,_Rome.jpg?width=280",
-      WM + "Paolo_Veronese_-_The_Wedding_at_Cana_-_Louvre.jpg?width=280",
-      WM + "Hendrick_van_Steenwijk_the_Younger_-_Gothic_Church_Interior.jpg?width=280",
-      WM + "Lucas_van_Valckenborch_-_View_of_Antwerp_with_the_Frozen_Scheldt.jpg?width=280"
+      WM_THUMB + "9/95/Canaletto_-_The_Piazza_San_Marco_in_Venice.jpg/320px-Canaletto_-_The_Piazza_San_Marco_in_Venice.jpg",
+      WM_THUMB + "8/8d/Giovanni_Paolo_Pannini_-_Interior_of_St._Peter%27s%2C_Rome.jpg/320px-Giovanni_Paolo_Pannini_-_Interior_of_St._Peter%27s%2C_Rome.jpg",
+      WM_THUMB + "e/e0/Paolo_Veronese_-_The_Wedding_at_Cana_-_Louvre.jpg/320px-Paolo_Veronese_-_The_Wedding_at_Cana_-_Louvre.jpg",
+      WM_THUMB + "6/60/Hendrick_van_Steenwijk_the_Younger_-_Gothic_Church_Interior.jpg/320px-Hendrick_van_Steenwijk_the_Younger_-_Gothic_Church_Interior.jpg",
+      WM_THUMB + "4/4a/Lucas_van_Valckenborch_-_View_of_Antwerp_with_the_Frozen_Scheldt.jpg/320px-Lucas_van_Valckenborch_-_View_of_Antwerp_with_the_Frozen_Scheldt.jpg"
     ]
   };
 
   const NOBLE_PORTRAITS = {
-    n1:  WM + "Isabel_la_Cat%C3%B3lica-2.jpg?width=240",
-    n2:  WM + "Titian_-_Portrait_of_Charles_V_Seated_-_WGA22964.jpg?width=240",
-    n3:  WM + "Emperor_Suleyman.jpg?width=240",
-    n4:  WM + "Catherine_de_M%C3%A9dicis_1580.jpg?width=240",
-    n5:  WM + "Workshop_of_Hans_Holbein_the_Younger_-_Portrait_of_Henry_VIII_-_Google_Art_Project.jpg?width=240",
-    n6:  WM + "Mary,_Queen_of_Scots_after_Nicholas_Hilliard.jpg?width=240",
-    n7:  WM + "Portrait_of_Niccol%C3%B2_Machiavelli_by_Santi_di_Tito.jpg?width=240",
-    n8:  WM + "Jean_Clouet_-_Portrait_of_Francis_I_of_France_-_WGA05049.jpg?width=240",
-    n9:  WM + "Anne_of_Brittany_portrait.jpg?width=240",
-    n10: WM + "Fran%C3%A7ois_Clouet_-_Portrait_of_Elisabeth_of_Austria,_Queen_of_France.jpg?width=240"
+    n1:  WM_THUMB + "8/84/Isabel_la_Cat%C3%B3lica-2.jpg/240px-Isabel_la_Cat%C3%B3lica-2.jpg",
+    n2:  WM_THUMB + "d/d6/Titian_-_Portrait_of_Charles_V_Seated_-_WGA22964.jpg/240px-Titian_-_Portrait_of_Charles_V_Seated_-_WGA22964.jpg",
+    n3:  WM_THUMB + "c/c0/Emperor_Suleyman.jpg/240px-Emperor_Suleyman.jpg",
+    n4:  WM_THUMB + "6/6f/Catherine_de_M%C3%A9dicis_1580.jpg/240px-Catherine_de_M%C3%A9dicis_1580.jpg",
+    n5:  WM_THUMB + "0/07/Workshop_of_Hans_Holbein_the_Younger_-_Portrait_of_Henry_VIII_-_Google_Art_Project.jpg/240px-Workshop_of_Hans_Holbein_the_Younger_-_Portrait_of_Henry_VIII_-_Google_Art_Project.jpg",
+    n6:  WM_THUMB + "2/2b/Mary%2C_Queen_of_Scots_after_Nicholas_Hilliard.jpg/240px-Mary%2C_Queen_of_Scots_after_Nicholas_Hilliard.jpg",
+    n7:  WM_THUMB + "e/e2/Portrait_of_Niccol%C3%B2_Machiavelli_by_Santi_di_Tito.jpg/240px-Portrait_of_Niccol%C3%B2_Machiavelli_by_Santi_di_Tito.jpg",
+    n8:  WM_THUMB + "7/71/Jean_Clouet_-_Portrait_of_Francis_I_of_France_-_WGA05049.jpg/240px-Jean_Clouet_-_Portrait_of_Francis_I_of_France_-_WGA05049.jpg",
+    n9:  WM_THUMB + "9/9c/Anne_of_Brittany_portrait.jpg/240px-Anne_of_Brittany_portrait.jpg",
+    n10: WM_THUMB + "8/8a/Fran%C3%A7ois_Clouet_-_Portrait_of_Elisabeth_of_Austria%2C_Queen_of_France.jpg/240px-Fran%C3%A7ois_Clouet_-_Portrait_of_Elisabeth_of_Austria%2C_Queen_of_France.jpg"
   };
+
+  function fallbackScenicSVG(tier, bonus) {
+    const palettes = {
+      white: ['#334155', '#94a3b8', '#f8fafc'],
+      blue:  ['#0f172a', '#1d4ed8', '#93c5fd'],
+      green: ['#052e16', '#047857', '#6ee7b7'],
+      red:   ['#450a0a', '#b91c1c', '#fca5a5'],
+      black: ['#09090b', '#3f3f46', '#d4d4d8']
+    };
+    const [dark, mid, light] = palettes[bonus] || palettes.white;
+    const motif = tier === 1
+      ? `<polygon points="0,120 28,68 58,120" fill="${dark}"/><polygon points="35,120 68,54 100,120" fill="${mid}"/><polygon points="48,96 56,82 64,96" fill="${light}" opacity="0.85"/>`
+      : tier === 2
+        ? `<path d="M0,96 Q50,86 100,96 L100,120 L0,120 Z" fill="${dark}"/><polygon points="24,84 76,84 66,96 34,96" fill="${mid}"/><polygon points="50,36 50,80 28,80" fill="${light}" opacity="0.9"/><polygon points="53,42 74,80 53,80" fill="${light}" opacity="0.7"/>`
+        : `<rect x="16" y="54" width="68" height="66" fill="${dark}"/><path d="M24,54 Q50,24 76,54 Z" fill="${mid}"/><circle cx="50" cy="34" r="5" fill="#fde047"/><rect x="30" y="72" width="12" height="22" rx="6" fill="${light}" opacity="0.65"/><rect x="58" y="72" width="12" height="22" rx="6" fill="${light}" opacity="0.65"/>`;
+
+    return `
+      <svg class="card-art-bg" viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="fb_${tier}_${bonus}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${mid}"/>
+            <stop offset="100%" stop-color="${dark}"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="120" fill="url(#fb_${tier}_${bonus})"/>
+        <circle cx="72" cy="32" r="14" fill="${light}" opacity="0.22"/>
+        ${motif}
+      </svg>
+    `;
+  }
 
   function cardIllustrationSVG(card) {
     const numId = parseInt((card.id || '1').replace(/\D/g, ''), 10) || 1;
     const pool = CARD_PAINTINGS[card.tier] || CARD_PAINTINGS[1];
     const url = pool[numId % pool.length];
     return `
-      <img src="${url}" alt="" class="card-art-bg" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+      ${fallbackScenicSVG(card.tier, card.bonus)}
+      <img src="${url}" alt="" class="card-art-bg" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />
       <div class="card-tint-overlay tint-${card.bonus}"></div>
     `;
   }
 
   function nobleIllustrationSVG(noble) {
     const url = NOBLE_PORTRAITS[noble.id] || NOBLE_PORTRAITS.n1;
-    return `<img src="${url}" alt="" class="card-art-bg" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`;
+    return `
+      ${fallbackScenicSVG(3, 'white')}
+      <img src="${url}" alt="" class="card-art-bg" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />
+    `;
   }
 
   document.querySelectorAll('.avatar-opt').forEach(el => {
