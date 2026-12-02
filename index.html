@@ -627,6 +627,50 @@
       box-shadow: 0 0 18px rgba(253, 224, 71, 0.7), 0 6px 14px rgba(0,0,0,0.75);
     }
 
+    /* Bingkai Ornamen Emas & Kilau Foil Kartu Boardgame */
+    .dev-card-inner::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 7px;
+      border: 1px solid rgba(229, 184, 105, 0.42);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .dev-card-inner::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255, 240, 185, 0.28) 48%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(229, 184, 105, 0.22) 52%,
+        transparent 65%
+      );
+      transform: translateX(-65%) rotate(12deg);
+      transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.25, 1);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .card-slot:hover .dev-card-inner::after {
+      transform: translateX(65%) rotate(12deg);
+    }
+
+    .card-art-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
+      filter: contrast(1.08) saturate(1.12);
+    }
+
     .card-slot:hover .dev-card-inner {
       transform: rotateX(-9deg) translateY(-10px) scale(1.24);
       box-shadow: 0 22px 35px rgba(0,0,0,0.9), 0 0 0 1.5px var(--gold-bright);
@@ -1159,7 +1203,7 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://picking-domains-salaries-seeker.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const BACKEND_URL = "https://tent-building-pavilion-tournaments.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
 
@@ -1444,145 +1488,13 @@
   }
 
   function cardIllustrationSVG(card) {
-    const numId = parseInt((card.id || 'c_1').replace(/\D/g, ''), 10) || 1;
-    const variant = numId % 4;
-    const uid = `${card.id}_${card.bonus}`;
-
-    const palettes = {
-      white: { sky1: '#1e293b', sky2: '#475569', glow: '#f8fafc', acc: '#cbd5e1' },
-      blue:  { sky1: '#0f172a', sky2: '#1d4ed8', glow: '#60a5fa', acc: '#93c5fd' },
-      green: { sky1: '#052e16', sky2: '#047857', glow: '#34d399', acc: '#6ee7b7' },
-      red:   { sky1: '#2a0808', sky2: '#991b1b', glow: '#f87171', acc: '#fca5a5' },
-      black: { sky1: '#09090b', sky2: '#27272a', glow: '#a1a1aa', acc: '#e4e4e7' }
-    };
-    const p = palettes[card.bonus] || palettes.white;
-
-    if (card.tier === 1) {
-      if (variant === 0) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <defs><radialGradient id="bg_${uid}" cx="50%" cy="48%"><stop offset="0%" stop-color="${p.glow}" stop-opacity="0.65"/><stop offset="100%" stop-color="${p.sky1}"/></radialGradient></defs>
-          <rect width="100" height="150" fill="url(#bg_${uid})"/>
-          <polygon points="0,150 0,60 28,95 45,150" fill="#140e0a"/>
-          <polygon points="100,150 100,50 72,92 55,150" fill="#140e0a"/>
-          <polygon points="42,115 50,72 58,115" fill="${p.acc}" opacity="0.85"/>
-          <polygon points="32,122 39,88 46,122" fill="${p.glow}" opacity="0.7"/>
-          <polygon points="54,122 61,85 68,122" fill="${p.glow}" opacity="0.7"/>
-        </svg>`;
-      }
-      if (variant === 1) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <rect width="100" height="150" fill="${p.sky1}"/>
-          <path d="M12,150 L12,62 Q50,24 88,62 L88,150 Z" fill="${p.sky2}" opacity="0.55"/>
-          <circle cx="50" cy="54" r="16" fill="${p.glow}" opacity="0.5"/>
-          <line x1="50" y1="36" x2="50" y2="50" stroke="#fde047" stroke-width="2"/>
-          <circle cx="50" cy="53" r="4" fill="#fef08a"/>
-          <path d="M25,150 L44,95 M75,150 L56,95 M34,125 L66,125 M29,138 L71,138" stroke="#78350f" stroke-width="3"/>
-        </svg>`;
-      }
-      if (variant === 2) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="${p.sky1}"/></linearGradient></defs>
-          <rect width="100" height="150" fill="url(#bg_${uid})"/>
-          <circle cx="72" cy="44" r="12" fill="#fef3c7" opacity="0.85"/>
-          <polygon points="0,150 32,68 62,150" fill="#1c1410"/>
-          <polygon points="38,150 74,58 100,150" fill="#120c09"/>
-          <circle cx="48" cy="108" r="5" fill="${p.glow}"/>
-        </svg>`;
-      }
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <rect width="100" height="150" fill="${p.sky1}"/>
-        <polygon points="0,105 45,55 100,105 100,150 0,150" fill="#1e1611"/>
-        <path d="M46,72 Q62,102 35,125 T58,150 L72,150 Q48,125 68,102 Z" fill="${p.glow}" opacity="0.75"/>
-      </svg>`;
-    }
-
-    if (card.tier === 2) {
-      if (variant === 0) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="#090d16"/></linearGradient></defs>
-          <rect width="100" height="150" fill="url(#bg_${uid})"/>
-          <circle cx="50" cy="68" r="24" fill="${p.glow}" opacity="0.28"/>
-          <path d="M48,34 Q78,62 48,92 Z" fill="#fef3c7" opacity="0.88"/>
-          <path d="M45,42 Q26,64 45,88 Z" fill="${p.acc}" opacity="0.85"/>
-          <path d="M20,98 L80,98 L68,116 L32,116 Z" fill="#78350f" stroke="#e5b869" stroke-width="1"/>
-          <path d="M0,116 Q25,110 50,116 T100,116 L100,150 L0,150 Z" fill="#0f172a"/>
-        </svg>`;
-      }
-      if (variant === 1) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b45309"/><stop offset="65%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="#1c110a"/></linearGradient></defs>
-          <rect width="100" height="150" fill="url(#bg_${uid})"/>
-          <circle cx="52" cy="56" r="18" fill="#fde047" opacity="0.75"/>
-          <path d="M0,104 Q35,88 70,106 T100,98 L100,150 L0,150 Z" fill="#451a03"/>
-          <path d="M0,122 Q50,108 100,124 L100,150 L0,150 Z" fill="#1c0d06"/>
-        </svg>`;
-      }
-      if (variant === 2) {
-        return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-          <rect width="100" height="150" fill="${p.sky1}"/>
-          <path d="M22,135 L22,72 Q50,42 78,72 L78,135 Z" fill="#291d18" stroke="#d97706" stroke-width="2"/>
-          <circle cx="50" cy="92" r="15" fill="#f97316"/>
-          <circle cx="50" cy="94" r="9" fill="#fef08a"/>
-          <polygon points="50,52 57,62 50,72 43,62" fill="${p.glow}"/>
-        </svg>`;
-      }
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <rect width="100" height="150" fill="${p.sky2}"/>
-        <path d="M0,108 Q50,62 100,108 L100,124 Q50,82 0,124 Z" fill="#d6d3d1"/>
-        <rect x="0" y="120" width="100" height="30" fill="#0c4a6e"/>
-        <circle cx="50" cy="54" r="13" fill="${p.glow}" opacity="0.6"/>
-      </svg>`;
-    }
-
-    if (variant === 0) {
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <defs><radialGradient id="bg_${uid}" cx="50%" cy="35%"><stop offset="0%" stop-color="#fde047" stop-opacity="0.55"/><stop offset="60%" stop-color="${p.sky2}"/><stop offset="100%" stop-color="#09070a"/></radialGradient></defs>
-        <rect width="100" height="150" fill="url(#bg_${uid})"/>
-        <path d="M20,145 L20,76 Q50,30 80,76 L80,145 Z" fill="#231712" stroke="#e5b869" stroke-width="1.8"/>
-        <rect x="46" y="24" width="8" height="14" fill="#e5b869"/>
-        <circle cx="50" cy="78" r="13" fill="${p.glow}" stroke="#fde047" stroke-width="2"/>
-      </svg>`;
-    }
-    if (variant === 1) {
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <rect width="100" height="150" fill="${p.sky1}"/>
-        <polygon points="15,62 50,36 85,62" fill="#b45309" stroke="#fde047" stroke-width="1.5"/>
-        <rect x="22" y="62" width="10" height="75" fill="#e7e5e4"/>
-        <rect x="45" y="62" width="10" height="75" fill="#e7e5e4"/>
-        <rect x="68" y="62" width="10" height="75" fill="#e7e5e4"/>
-        <rect x="14" y="135" width="72" height="15" fill="#78350f"/>
-        <circle cx="50" cy="50" r="6" fill="${p.glow}"/>
-      </svg>`;
-    }
-    if (variant === 2) {
-      return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-        <defs><radialGradient id="bg_${uid}" cx="50%" cy="50%"><stop offset="0%" stop-color="${p.glow}" stop-opacity="0.45"/><stop offset="100%" stop-color="#14090c"/></radialGradient></defs>
-        <rect width="100" height="150" fill="url(#bg_${uid})"/>
-        <polygon points="24,104 28,66 42,84 50,58 58,84 72,66 76,104" fill="#eab308" stroke="#fef08a" stroke-width="1.5"/>
-        <circle cx="50" cy="88" r="6" fill="${p.glow}"/>
-        <rect x="22" y="104" width="56" height="10" rx="3" fill="#ca8a04"/>
-      </svg>`;
-    }
-    return `<svg class="card-art-bg" viewBox="0 0 100 150" preserveAspectRatio="none">
-      <rect width="100" height="150" fill="#090d1a"/>
-      <circle cx="26" cy="40" r="2" fill="#fef08a"/><circle cx="76" cy="34" r="2.5" fill="#fef08a"/><circle cx="66" cy="56" r="1.8" fill="#fff"/>
-      <path d="M32,145 L36,68 Q50,46 64,68 L68,145 Z" fill="#1e293b" stroke="#e5b869" stroke-width="1.5"/>
-      <circle cx="50" cy="66" r="9" fill="${p.glow}"/>
-    </svg>`;
+    const imgPath = `assets/cards/t${card.tier}_${card.bonus}.webp`;
+    return `<img src="${imgPath}" alt="Tier ${card.tier} ${card.bonus}" class="card-art-bg" loading="lazy" />`;
   }
 
   function nobleIllustrationSVG(noble) {
-    const colors = {
-      n1: '#991b1b', n2: '#1e3a8a', n3: '#065f46', n4: '#78350f', n5: '#4c1d95',
-      n6: '#831843', n7: '#713f12', n8: '#115e59', n9: '#312e81', n10: '#3f3f46'
-    };
-    const bg = colors[noble.id] || '#3b2618';
-    return `<svg class="card-art-bg" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <rect width="100" height="100" fill="${bg}"/>
-      <circle cx="46" cy="38" r="15" fill="#fde68a" opacity="0.82"/>
-      <path d="M22,100 Q46,56 72,100 Z" fill="#1c1917" stroke="#e5b869" stroke-width="2"/>
-      <polygon points="34,24 40,14 46,22 52,14 58,24" fill="#eab308"/>
-    </svg>`;
+    const imgPath = `assets/cards/${noble.id}.webp`;
+    return `<img src="${imgPath}" alt="${noble.name}" class="card-art-bg" loading="lazy" />`;
   }
 
   document.querySelectorAll('.avatar-opt').forEach(el => {
