@@ -30,25 +30,56 @@
       flex-direction: column;
     }
 
-    /* ================= WATERMARK "made by rey" ================= */
+    /* ================= WATERMARK "made by rey" (JELAS & BEBAS TUMPANG TINDIH) ================= */
     .rey-watermark {
       position: fixed;
-      bottom: 8px;
-      right: 14px;
+      bottom: 184px;
+      left: 18px;
       font-family: Georgia, 'Times New Roman', serif;
       font-style: italic;
-      font-size: 0.78rem;
+      font-weight: 700;
+      font-size: 0.85rem;
       letter-spacing: 1.5px;
-      color: rgba(255, 224, 158, 0.42);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      color: rgba(255, 224, 158, 0.72);
+      background: rgba(10, 7, 5, 0.55);
+      border: 1px solid rgba(229, 184, 105, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
       pointer-events: none;
-      z-index: 85;
+      z-index: 45;
+    }
+
+    /* ================= LIVE ACTION TICKER (RIWAYAT LANGKAH) ================= */
+    .action-ticker-box {
+      position: fixed;
+      top: 90px;
+      left: 16px;
+      max-width: 310px;
+      background: rgba(14, 10, 7, 0.82);
+      border: 1px solid rgba(229, 184, 105, 0.35);
+      border-left: 3px solid var(--gold-bright);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.74rem;
+      color: var(--text-main);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      z-index: 40;
+    }
+    .ticker-label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 2px;
+      font-weight: 800;
     }
 
     /* ================= WITTY GAME ALERT BANNER ================= */
     .witty-alert-stack {
       position: fixed;
-      top: 96px;
+      top: 94px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -141,7 +172,7 @@
     .status-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .status-dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
-    .form-group { margin-bottom: 16px; }
+    .form-group { margin-bottom: 14px; }
     .form-group label {
       display: block;
       font-size: 0.78rem;
@@ -241,11 +272,30 @@
       35% { transform: scale(1.08); text-shadow: 0 0 16px #fde047; color: #fde047; }
       100% { transform: scale(1); text-shadow: 0 0 6px rgba(74, 222, 128, 0.4); }
     }
-    .turn-flash-anim {
-      animation: turnFlash 0.8s ease;
+    .turn-flash-anim { animation: turnFlash 0.8s ease; }
+
+    .timer-pill {
+      font-family: monospace;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(229, 184, 105, 0.14);
+      color: var(--gold-bright);
+    }
+    .timer-pill.urgent {
+      border-color: #ef4444;
+      background: rgba(220, 38, 38, 0.3);
+      color: #fca5a5;
+      animation: urgentBlink 0.7s infinite alternate;
+    }
+    @keyframes urgentBlink {
+      from { transform: scale(1); }
+      to   { transform: scale(1.08); }
     }
 
-    /* ================= OPPONENTS TACTILE TABLEAU (ENLARGED & CLEAR) ================= */
+    /* ================= OPPONENTS TACTILE TABLEAU ================= */
     .opponents-strip { display: flex; gap: 14px; flex-wrap: wrap; align-items: stretch; }
     .opp-card {
       display: flex; align-items: center; gap: 12px;
@@ -267,17 +317,28 @@
       align-items: center;
     }
     .opp-noble-tile {
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
       border: 1.5px solid var(--gold);
       position: relative;
       overflow: hidden;
       display: flex;
       align-items: flex-start;
-      justify-content: flex-start;
-      padding: 2px 3px;
+      justify-content: flex-end;
+      padding: 2px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+    .noble-pts-badge {
+      background: rgba(12, 8, 5, 0.92);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      font-family: Georgia, serif;
+      font-weight: 900;
+      border-radius: 5px;
+      line-height: 1;
+      z-index: 3;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
     }
 
     .opp-tableau {
@@ -386,28 +447,28 @@
 
     .tabletop-surface {
       display: flex;
-      gap: 20px;
+      gap: 22px;
       align-items: center;
-      padding: 14px 24px;
+      padding: 16px 26px;
       border-radius: 24px;
       border: 2.5px solid rgba(229, 184, 105, 0.28);
       background:
         radial-gradient(circle at 50% 50%, rgba(255,255,255,0.04), transparent 75%),
         repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 4px);
       box-shadow: 0 28px 65px rgba(0,0,0,0.85), inset 0 0 45px rgba(0,0,0,0.65);
-      transform: rotateX(10deg);
+      transform: rotateX(9deg);
     }
 
-    /* ================= GEM BANK (100% STATIC HIT-BOX WRAPPER) ================= */
+    /* ================= GEM BANK ================= */
     .gem-bank-col {
-      display: flex; flex-direction: column; gap: 8px;
+      display: flex; flex-direction: column; gap: 9px;
       padding: 10px; background: rgba(10, 7, 5, 0.65);
       border-radius: 16px; border: 1px solid rgba(229, 184, 105, 0.22);
     }
 
     .gem-slot {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       position: relative;
       cursor: pointer;
       display: flex;
@@ -417,7 +478,7 @@
     .gem-slot.empty:not(.is-gold) { cursor: not-allowed; }
 
     .gem-chip-inner {
-      width: 50px; height: 50px; border-radius: 50%;
+      width: 52px; height: 52px; border-radius: 50%;
       position: relative;
       display: flex; align-items: center; justify-content: center;
       transition: transform 0.16s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.16s ease;
@@ -451,7 +512,7 @@
       position: absolute; bottom: -4px; right: -4px;
       background: #140d09; color: var(--gold-bright);
       border: 1px solid var(--gold); border-radius: 999px;
-      font-size: 0.7rem; font-weight: 800; padding: 1px 6px;
+      font-size: 0.72rem; font-weight: 800; padding: 1px 6px;
       pointer-events: none;
     }
 
@@ -462,14 +523,14 @@
     .c-black { background: radial-gradient(circle at 30% 30%, #475569, #0f172a); color: #f8fafc; }
     .c-gold  { background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04); color: #1c1917; }
 
-    /* Center Market (Nobles + 3 Tiers) */
-    .market-area { display: flex; flex-direction: column; gap: 9px; }
-    .nobles-row { display: flex; justify-content: center; gap: 11px; margin-bottom: 2px; }
+    /* Center Market (Nobles DIPERBESAR + 3 Tiers) */
+    .market-area { display: flex; flex-direction: column; gap: 10px; }
+    .nobles-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 3px; }
 
-    .noble-slot { width: 72px; aspect-ratio: 1 / 1; position: relative; }
+    .noble-slot { width: 84px; aspect-ratio: 1 / 1; position: relative; }
     .noble-slot:hover { z-index: 35; }
     .noble-tile-inner {
-      width: 100%; height: 100%; border-radius: 10px;
+      width: 100%; height: 100%; border-radius: 11px;
       border: 2px solid var(--gold);
       background: linear-gradient(145deg, #3b2618, #1c110a);
       box-shadow: 0 4px 0 #120a06, 0 8px 16px rgba(0,0,0,0.65);
@@ -478,15 +539,48 @@
       transition: transform 0.2s ease;
       pointer-events: none;
     }
-    .noble-slot:hover .noble-tile-inner { transform: rotateX(-10deg) translateY(-6px) scale(1.2); }
-    .noble-pts { font-family: Georgia, serif; font-weight: 900; font-size: 0.95rem; color: var(--gold-bright); text-shadow: 0 1px 4px #000; z-index: 2; }
-    .noble-reqs { display: flex; flex-direction: column; gap: 2px; z-index: 2; align-self: flex-start; }
-    .noble-req-pill { font-size: 0.62rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.45); }
+    .noble-slot:hover .noble-tile-inner { transform: rotateX(-9deg) translateY(-6px) scale(1.22); }
+    .noble-pts {
+      align-self: flex-start;
+      background: rgba(12, 8, 5, 0.88);
+      border: 1px solid var(--gold);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: Georgia, serif;
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--gold-bright);
+      z-index: 2;
+    }
+    .noble-reqs {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+      z-index: 2;
+      width: 100%;
+      background: rgba(10, 7, 5, 0.72);
+      padding: 3px 2px;
+      border-radius: 6px;
+    }
+    .noble-req-pill {
+      min-width: 21px;
+      height: 21px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.85);
+    }
 
-    .tier-row { display: flex; gap: 11px; align-items: center; }
+    .tier-row { display: flex; gap: 12px; align-items: center; }
 
     .card-slot, .deck-slot {
-      width: 82px;
+      width: 84px;
       aspect-ratio: 57 / 89;
       position: relative;
       cursor: pointer;
@@ -534,7 +628,7 @@
     }
 
     .card-slot:hover .dev-card-inner {
-      transform: rotateX(-10deg) translateY(-10px) scale(1.24);
+      transform: rotateX(-9deg) translateY(-10px) scale(1.24);
       box-shadow: 0 22px 35px rgba(0,0,0,0.9), 0 0 0 1.5px var(--gold-bright);
     }
 
@@ -618,7 +712,7 @@
     .mini-act-btn:hover { filter: brightness(1.12); transform: scale(1.03); }
     .act-buy { background: #22c55e; color: #052e16; border-color: #86efac; }
 
-    /* ================= BOTTOM REAL-LIFE PLAYER MAT (UNIFIED STACKS + OWNED NOBLES) ================= */
+    /* ================= BOTTOM REAL-LIFE PLAYER MAT ================= */
     .player-dock {
       background: linear-gradient(0deg, #0b0705 0%, rgba(24, 16, 11, 0.98) 100%);
       border-top: 2px solid var(--gold-dim);
@@ -636,14 +730,14 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-width: 155px;
+      min-width: 162px;
       padding: 9px 13px;
       background: rgba(255,255,255,0.03);
       border: 1px solid rgba(229, 184, 105, 0.22);
       border-radius: 12px;
     }
 
-    /* Kartu Bangsawan yang Sudah Dimiliki */
+    /* Kartu Bangsawan yang Sudah Dimiliki (BADGE POIN KONTRAS) */
     .my-owned-nobles-strip {
       display: flex;
       gap: 6px;
@@ -651,16 +745,16 @@
       flex-wrap: wrap;
     }
     .owned-noble-card {
-      width: 44px;
-      height: 44px;
-      border-radius: 7px;
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
       border: 1.5px solid var(--gold-bright);
       position: relative;
       overflow: hidden;
-      padding: 3px 4px;
+      padding: 3px;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      align-items: flex-start;
+      justify-content: flex-end;
       box-shadow: 0 3px 8px rgba(0,0,0,0.85), 0 0 8px rgba(229, 184, 105, 0.35);
       transition: transform 0.16s ease;
     }
@@ -875,8 +969,18 @@
     }
     .modal-box {
       background: #1c130e; border: 2px solid var(--gold);
-      border-radius: 16px; padding: 24px; max-width: 460px; width: 92%; text-align: center;
+      border-radius: 16px; padding: 24px; max-width: 500px; width: 92%; text-align: center;
       box-shadow: 0 24px 60px rgba(0,0,0,0.9);
+    }
+    .title-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(229, 184, 105, 0.16);
+      border: 1px solid rgba(229, 184, 105, 0.5);
+      color: var(--gold-bright);
+      margin-top: 3px;
     }
   </style>
 </head>
@@ -919,13 +1023,24 @@
         </div>
       </div>
 
-      <div class="form-group">
-        <label>Kapasitas Room (Jika Buat Room Baru)</label>
-        <select id="select-max-players">
-          <option value="2">2 Pemain (Duel)</option>
-          <option value="3">3 Pemain</option>
-          <option value="4" selected>4 Pemain (Full Party)</option>
-        </select>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>Kapasitas Room</label>
+          <select id="select-max-players">
+            <option value="2">2 Pemain (Duel)</option>
+            <option value="3">3 Pemain</option>
+            <option value="4" selected>4 Pemain (Full Party)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Timer Giliran</label>
+          <select id="select-turn-timer">
+            <option value="0" selected>No Timer (Santai)</option>
+            <option value="60">60 Detik / Giliran</option>
+            <option value="45">45 Detik / Giliran</option>
+          </select>
+        </div>
       </div>
 
       <button class="btn btn-primary" style="width:100%" onclick="createRoom()">+ Buat Party Room Baru</button>
@@ -944,6 +1059,7 @@
         <div>
           <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Kode Party Room</div>
           <div class="room-code-text" id="display-room-code">GEM-XXX</div>
+          <div style="font-size:0.72rem; color:var(--gold); margin-top:2px;" id="display-room-timer">⏱️ Mode: No Timer</div>
         </div>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-secondary" style="padding:8px 12px; font-size:0.8rem;" onclick="copyRoomCode()">Salin Kode</button>
@@ -965,11 +1081,18 @@
 
   <!-- ================= GAME SCREEN ================= -->
   <div id="game-screen">
+    <!-- Live Action Ticker -->
+    <div class="action-ticker-box">
+      <div class="ticker-label">📜 Aktivitas Terakhir</div>
+      <div id="live-ticker-text">Meja siap dimainkan...</div>
+    </div>
+
     <div class="top-hud">
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="font-family:Georgia,serif; font-weight:800; color:var(--gold-bright);">SPLENDOR</span>
         <span id="hud-room-code" style="font-family:monospace; font-size:0.78rem; padding:2px 7px; border:1px solid var(--border-gold); border-radius:6px;"></span>
         <span id="turn-banner" style="font-size:0.84rem; font-weight:700; color:#4ade80;"></span>
+        <span id="turn-timer-pill" class="timer-pill" style="display:none;">⏱️ 60s</span>
       </div>
 
       <div class="opponents-strip" id="opponents-strip"></div>
@@ -1036,7 +1159,7 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://expressions-thinking-municipality-friends.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const BACKEND_URL = "https://picking-domains-salaries-seeker.trycloudflare.com"; // AUTO_TUNNEL_URL
 
   const socket = io(BACKEND_URL);
 
@@ -1082,6 +1205,7 @@
   let draftGems = {};
   let isBookingMode = false;
   let wasMyTurn = false;
+  let timerInterval = null;
 
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playChime(freq = 520, dur = 0.12) {
@@ -1105,6 +1229,35 @@
     setTimeout(() => playChime(880, 0.22), 130);
   }
 
+  // ================= COUNTDOWN TIMER UI =================
+  function syncTurnTimerUI(room) {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    const pill = document.getElementById('turn-timer-pill');
+    if (!pill) return;
+
+    if (!room || !room.game || room.game.phase === 'GAME_OVER' || !room.game.turnDeadline) {
+      pill.style.display = 'none';
+      return;
+    }
+
+    pill.style.display = 'inline-block';
+    const updateTick = () => {
+      const remainMs = Math.max(0, room.game.turnDeadline - Date.now());
+      const sec = Math.ceil(remainMs / 1000);
+      pill.textContent = `⏱️ ${sec}s`;
+      if (sec <= 10) {
+        pill.classList.add('urgent');
+      } else {
+        pill.classList.remove('urgent');
+      }
+    };
+    updateTick();
+    timerInterval = setInterval(updateTick, 300);
+  }
+
   // ================= WITTY ALERTS SYSTEM =================
   function showWittyAlert(text) {
     const stack = document.getElementById('witty-alert-stack');
@@ -1126,7 +1279,6 @@
     const oldG = oldRoom.game;
     const newG = newRoom.game;
 
-    // Deteksi ronde akhir baru terpicu
     if (!oldG.finalRoundTriggered && newG.finalRoundTriggered) {
       const leader = newRoom.players.find(p => p.points >= 15);
       showWittyAlert(`🚨 ${leader ? leader.name : 'Seseorang'} tembus 15 poin! Ronde terakhir, jangan panik!`);
@@ -1137,20 +1289,17 @@
       const op = oldRoom.players.find(x => x.sessionId === np.sessionId);
       if (!op) continue;
 
-      // 1. Pemain baru saja Surrender
       if (!op.surrendered && np.surrendered) {
         showWittyAlert(`🏳️ ${np.name} kibarkan bendera putih! Koinnya langsung disita bank.`);
         continue;
       }
 
-      // 2. Pemain dapat Bangsawan
       if (np.nobles.length > op.nobles.length) {
         const latestNoble = np.nobles[np.nobles.length - 1];
         showWittyAlert(`👑 Bangsawan ${latestNoble.name} kepincut sama ${np.name}! Auto +3 poin!`);
         continue;
       }
 
-      // 3. Pemain membeli kartu baru
       if (np.cards.length > op.cards.length) {
         const bought = np.cards[np.cards.length - 1];
         const oldTokenSum = Object.values(op.tokens).reduce((a, b) => a + b, 0);
@@ -1166,13 +1315,11 @@
         continue;
       }
 
-      // 4. Pemain mem-booking kartu
       if (np.reservedCount > op.reservedCount) {
         showWittyAlert(`🕵️ ${np.name} diam-diam mengamankan kartu ke brankas (+1 Emas)!`);
         continue;
       }
 
-      // 5. Pemain menimbun 10 koin atau kelebihan token
       const oldTotal = Object.values(op.tokens).reduce((a, b) => a + b, 0);
       const newTotal = Object.values(np.tokens).reduce((a, b) => a + b, 0);
       if (newTotal > 10 && oldTotal <= 10) {
@@ -1205,7 +1352,6 @@
       const destX = targetRect.left + targetRect.width * 0.45;
       const destY = targetRect.top + targetRect.height * 0.4;
 
-      // 1. Cek kenaikan token (ambil koin dari bank)
       let delayIdx = 0;
       for (const color of ALL_GEMS) {
         const diff = (np.tokens[color] || 0) - (op.tokens[color] || 0);
@@ -1238,7 +1384,6 @@
         }
       }
 
-      // 2. Cek kartu baru dibeli atau di-booking
       let flownCard = null;
       if (np.cards.length > op.cards.length) {
         flownCard = np.cards[np.cards.length - 1];
@@ -1434,9 +1579,9 @@
     const bg = colors[noble.id] || '#3b2618';
     return `<svg class="card-art-bg" viewBox="0 0 100 100" preserveAspectRatio="none">
       <rect width="100" height="100" fill="${bg}"/>
-      <circle cx="56" cy="36" r="16" fill="#fde68a" opacity="0.85"/>
-      <path d="M32,100 Q56,56 82,100 Z" fill="#1c1917" stroke="#e5b869" stroke-width="2"/>
-      <polygon points="44,22 50,12 56,20 62,12 68,22" fill="#eab308"/>
+      <circle cx="46" cy="38" r="15" fill="#fde68a" opacity="0.82"/>
+      <path d="M22,100 Q46,56 72,100 Z" fill="#1c1917" stroke="#e5b869" stroke-width="2"/>
+      <polygon points="34,24 40,14 46,22 52,14 58,24" fill="#eab308"/>
     </svg>`;
   }
 
@@ -1465,8 +1610,9 @@
   function createRoom() {
     const playerName = document.getElementById('input-name').value.trim() || 'Merchant';
     const maxPlayers = document.getElementById('select-max-players').value;
+    const turnDurationSec = document.getElementById('select-turn-timer').value;
     localStorage.setItem('splendor_player_name', playerName);
-    socket.emit('room:create', { sessionId, playerName, avatar: selectedAvatar, maxPlayers }, (res) => {
+    socket.emit('room:create', { sessionId, playerName, avatar: selectedAvatar, maxPlayers, turnDurationSec }, (res) => {
       if (res.ok) {
         localStorage.setItem('splendor_room_code', res.code);
         playChime(660, 0.15);
@@ -1532,6 +1678,7 @@
       currentRoom = null;
       prevRoom = null;
       wasMyTurn = false;
+      if (timerInterval) clearInterval(timerInterval);
       document.getElementById('action-modal').style.display = 'none';
       document.getElementById('game-screen').style.display = 'none';
       document.getElementById('lobby-screen').style.display = 'flex';
@@ -1559,9 +1706,11 @@
     if (room.status === 'lobby') {
       wasMyTurn = false;
       prevRoom = null;
+      if (timerInterval) clearInterval(timerInterval);
       renderLobby(room);
     } else {
       renderGame(room);
+      syncTurnTimerUI(room);
       if (oldSnapshot && oldSnapshot.status === 'playing') {
         animateFlyingObjects(oldSnapshot, room);
         evaluateWittyEvents(oldSnapshot, room);
@@ -1589,6 +1738,8 @@
     document.getElementById('waiting-panel').style.display = 'block';
 
     document.getElementById('display-room-code').textContent = room.code;
+    document.getElementById('display-room-timer').textContent =
+      room.turnDurationSec > 0 ? `⏱️ Mode Timer: ${room.turnDurationSec} Detik / Giliran` : '⏱️ Mode: No Timer (Santai)';
     document.getElementById('player-count-label').textContent = `${room.players.length}/${room.maxPlayers}`;
 
     const me = room.players.find(p => p.sessionId === sessionId);
@@ -1648,10 +1799,6 @@
       goldNeeded: Math.max(0, totalShortfall),
       netShortfallAfterGold: Math.max(0, -goldLeftAfterCovering)
     };
-  }
-
-  function canAfford(player, card) {
-    return getMissingBreakdown(player, card).affordable;
   }
 
   function renderGemBankOnly(room) {
@@ -1763,6 +1910,12 @@
     const activePlayer = room.players[g.turnIndex];
     const isMyTurn = activePlayer.sessionId === sessionId && g.phase === 'ACTION' && !me.surrendered;
 
+    // Update Live Action Ticker
+    const tickerEl = document.getElementById('live-ticker-text');
+    if (tickerEl && g.log && g.log.length > 0) {
+      tickerEl.textContent = g.log[0];
+    }
+
     if (isMyTurn && !wasMyTurn) {
       playTurnNotification();
       const banner = document.getElementById('turn-banner');
@@ -1785,7 +1938,7 @@
             ? (isBookingMode ? '🪙 PILIH KARTU UNTUK BOOKING!' : '✨ GILIRAN KAMU!')
             : `⏳ Giliran ${activePlayer.name}...`;
 
-    // Render Lawan + Kartu Bangsawan yang Sudah Didapat Lawan
+    // Render Lawan + Kartu Bangsawan Lawan dengan Badge Poin Kontras
     const oppStrip = document.getElementById('opponents-strip');
     oppStrip.innerHTML = room.players
       .filter(p => p.sessionId !== sessionId)
@@ -1796,7 +1949,7 @@
               ${p.nobles.map(n => `
                 <div class="opp-noble-tile" title="Bangsawan: ${n.name} (+3 Poin)">
                   ${nobleIllustrationSVG(n)}
-                  <span style="font-family:Georgia,serif; font-size:0.65rem; font-weight:900; color:var(--gold-bright); z-index:2; text-shadow:0 1px 2px #000;">+3</span>
+                  <span class="noble-pts-badge" style="font-size:0.65rem; padding:1px 3px;">+3</span>
                 </div>
               `).join('')}
             </div>`
@@ -1821,12 +1974,13 @@
     renderGemBankOnly(room);
     updateDraftBar();
 
+    // Render Kartu Bangsawan di Meja (Diperbesar & 3 Warna Mendatar Jelas)
     const noblesRow = document.getElementById('nobles-row');
     noblesRow.innerHTML = g.nobles.map(n => `
       <div class="noble-slot" title="${n.name}">
         <div class="noble-tile-inner">
           ${nobleIllustrationSVG(n)}
-          <div class="noble-pts">${n.points}</div>
+          <div class="noble-pts">+${n.points}</div>
           <div class="noble-reqs">
             ${Object.entries(n.req).map(([c, amt]) => `<span class="noble-req-pill c-${c}">${amt}</span>`).join('')}
           </div>
@@ -1900,7 +2054,7 @@
       row.innerHTML = deckHTML + cardsHTML;
     });
 
-    // ================= RENDER PLAYER MAT (KARTU + KOIN + BANGSAWAN DIMILIKI) =================
+    // ================= RENDER PLAYER MAT =================
     document.getElementById('my-name-label').textContent = `${me.avatar} ${me.name}${me.surrendered ? ' (Surrender)' : ''}`;
     document.getElementById('my-points').textContent = me.points;
     document.getElementById('my-nobles-count').textContent = `👑 Bangsawan (${me.nobles.length}):`;
@@ -1912,7 +2066,7 @@
       myNoblesStrip.innerHTML = me.nobles.map(n => `
         <div class="owned-noble-card" title="${n.name} (+${n.points} Poin)">
           ${nobleIllustrationSVG(n)}
-          <span style="font-family:Georgia,serif; font-size:0.78rem; font-weight:900; color:var(--gold-bright); z-index:2; text-shadow:0 1px 3px #000;">+${n.points}</span>
+          <span class="noble-pts-badge" style="font-size:0.78rem; padding:1px 5px;">+${n.points}</span>
         </div>
       `).join('');
     }
@@ -2010,7 +2164,6 @@
     handleSpecialPhases(room, me, activePlayer);
   }
 
-  // ================= PLAYER ACTIONS (REAL-LIFE GOLD BOOKING) =================
   function selectBankGem(color) {
     if (!currentRoom || currentRoom.game.phase !== 'ACTION') return;
     const active = currentRoom.players[currentRoom.game.turnIndex];
@@ -2134,6 +2287,28 @@
     });
   }
 
+  function getPlayerWittyTitle(p, rankIdx, allPlayers) {
+    if (p.surrendered) return '🏳️ Ksatria Bendera Putih';
+    if (rankIdx === 0) return '👑 Sultan Permata Sejati';
+
+    const maxReserved = Math.max(...allPlayers.map(x => x.stats?.reservedTimes || 0));
+    const maxTokensTaken = Math.max(...allPlayers.map(x => x.stats?.tokensTakenTotal || 0));
+
+    if ((p.stats?.reservedTimes || 0) >= 2 && (p.stats?.reservedTimes || 0) === maxReserved) {
+      return '🕵️ Spesialis Tukang Tikung';
+    }
+    if ((p.stats?.tokensTakenTotal || 0) === maxTokensTaken && maxTokensTaken > 0) {
+      return '🏦 Tengkulak Koin Bank';
+    }
+    if (p.nobles.length > 0) {
+      return '🎩 Kesayangan Bangsawan';
+    }
+    if (p.cards.length >= 6) {
+      return '⚡ Juragan Diskon';
+    }
+    return '🎲 Pedagang Hoki-Hokian';
+  }
+
   let discardSelection = { white: 0, blue: 0, green: 0, red: 0, black: 0, gold: 0 };
   function handleSpecialPhases(room, me, activePlayer) {
     const g = room.game;
@@ -2190,8 +2365,11 @@
         ${reasonHTML}
         <div style="margin-bottom:16px;">
           ${sorted.map((p, i) => `
-            <div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.1); ${p.surrendered ? 'opacity:0.55;' : ''}">
-              <span>#${i + 1} ${p.avatar} ${p.name} ${p.surrendered ? '(Surrender)' : ''}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 8px; border-bottom:1px solid rgba(255,255,255,0.1); ${p.surrendered ? 'opacity:0.55;' : ''}">
+              <div style="text-align:left;">
+                <div><strong>#${i + 1} ${p.avatar} ${p.name}</strong></div>
+                <div class="title-tag">${getPlayerWittyTitle(p, i, sorted)}</div>
+              </div>
               <strong>${p.points} Poin (${p.cards.length} kartu)</strong>
             </div>
           `).join('')}
