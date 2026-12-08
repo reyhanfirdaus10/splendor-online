@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Splendor — Tactile Renaissance Online</title>
+  <title>SPREYDOR — Guild of Gems • Online Tabletop</title>
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <style>
     :root {
@@ -17,7 +17,6 @@
       --text-main: #f5efe6;
       --text-muted: #b8a996;
 
-      /* Responsive Tabletop Sizing (13-inch laptop friendly) */
       --card-w: clamp(62px, 6.2vw, 84px);
       --noble-w: clamp(62px, 6.2vw, 84px);
       --bank-chip: clamp(38px, 3.8vw, 52px);
@@ -36,7 +35,7 @@
       flex-direction: column;
     }
 
-    /* ================= WATERMARK "made by rey" ================= */
+    /* ================= WATERMARK & VERSION BADGE ================= */
     .rey-watermark {
       position: fixed;
       top: 46px;
@@ -45,11 +44,11 @@
       font-style: italic;
       font-weight: 700;
       font-size: 0.72rem;
-      letter-spacing: 1.2px;
-      color: rgba(255, 224, 158, 0.65);
-      background: rgba(10, 7, 5, 0.55);
-      border: 1px solid rgba(229, 184, 105, 0.25);
-      padding: 2px 9px;
+      letter-spacing: 1px;
+      color: rgba(255, 224, 158, 0.72);
+      background: rgba(10, 7, 5, 0.62);
+      border: 1px solid rgba(229, 184, 105, 0.28);
+      padding: 2px 10px;
       border-radius: 999px;
       pointer-events: none;
       z-index: 45;
@@ -116,45 +115,59 @@
       100% { opacity: 0; transform: translateY(-12px); }
     }
 
-    /* ================= LOBBY & PARTY SCREEN ================= */
+    /* ================= LOBBY & PUBLIC ROOM BROWSER ================= */
     #lobby-screen {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      overflow-y: auto;
       background:
         radial-gradient(circle at 50% 30%, rgba(229, 184, 105, 0.12), transparent 60%),
         repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 10px);
     }
 
+    .lobby-layout-grid {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .lobby-layout-grid { grid-template-columns: 1fr; max-width: 500px; }
+    }
+
     .lobby-card {
       width: 100%;
-      max-width: 500px;
       background: linear-gradient(165deg, rgba(32, 22, 16, 0.96), rgba(16, 11, 8, 0.98));
       border: 1.5px solid var(--border-gold);
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,230,170,0.15);
+      display: flex;
+      flex-direction: column;
     }
 
     .brand-title {
       text-align: center;
       font-family: Georgia, 'Times New Roman', serif;
-      font-size: 2.2rem;
-      letter-spacing: 4px;
+      font-size: 2.1rem;
+      letter-spacing: 5px;
       color: var(--gold-bright);
       text-shadow: 0 3px 14px rgba(229, 184, 105, 0.45);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .brand-sub {
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       letter-spacing: 2px;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .server-status-bar {
@@ -162,45 +175,45 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font-size: 0.75rem;
-      padding: 6px 12px;
+      font-size: 0.74rem;
+      padding: 5px 12px;
       border-radius: 999px;
       background: rgba(0, 0, 0, 0.45);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #eab308; box-shadow: 0 0 8px #eab308; }
     .status-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .status-dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
-    .form-group { margin-bottom: 12px; }
+    .form-group { margin-bottom: 11px; }
     .form-group label {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 1px;
       color: var(--gold);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     input[type="text"], select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border-gold);
       background: rgba(10, 7, 5, 0.85);
       color: var(--text-main);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       outline: none;
     }
     input[type="text"]:focus { border-color: var(--gold-bright); }
 
-    .avatar-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    .avatar-picker { display: flex; gap: 7px; flex-wrap: wrap; }
     .avatar-opt {
-      width: 40px; height: 40px; border-radius: 10px;
+      width: 38px; height: 38px; border-radius: 9px;
       border: 1px solid rgba(255,255,255,0.12);
       background: rgba(255,255,255,0.04);
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; transition: 0.15s;
     }
@@ -210,13 +223,37 @@
       transform: translateY(-2px);
     }
 
+    .public-rooms-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 330px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .public-room-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(229, 184, 105, 0.25);
+      transition: 0.15s;
+    }
+    .public-room-item:hover {
+      background: rgba(229, 184, 105, 0.1);
+      border-color: var(--gold-bright);
+    }
+
     .split-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 
     .btn {
       padding: 10px 14px; border-radius: 10px;
       border: 1px solid var(--gold);
-      font-weight: 700; font-size: 0.85rem;
-      cursor: pointer; transition: all 0.18s ease; letter-spacing: 0.5px;
+      font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; transition: all 0.18s ease; letter-spacing: 0.4px;
     }
     .btn-primary {
       background: linear-gradient(135deg, #d8a648, #9c6f21);
@@ -262,7 +299,6 @@
       transition: box-shadow 0.4s ease;
     }
 
-    /* Visual Trigger saat Giliran Kita */
     #game-screen.my-turn-active {
       box-shadow: inset 0 0 38px rgba(250, 204, 21, 0.35), inset 0 0 6px rgba(74, 222, 128, 0.55);
     }
@@ -286,11 +322,7 @@
       flex-shrink: 0;
     }
 
-    .hud-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .hud-controls { display: flex; align-items: center; gap: 6px; }
     .hud-ctrl-btn {
       padding: 4px 8px;
       border-radius: 7px;
@@ -325,31 +357,9 @@
       background: radial-gradient(ellipse at 50% 45%, var(--felt-mid) 0%, var(--felt-dark) 62%, #06110d 100%);
     }
 
-    .seat-top {
-      grid-area: top-seat;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 20;
-    }
-    .seat-left {
-      grid-area: left-seat;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      z-index: 20;
-      width: 100%;
-    }
-    .seat-right {
-      grid-area: right-seat;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-end;
-      z-index: 20;
-      width: 100%;
-    }
+    .seat-top { grid-area: top-seat; display: flex; justify-content: center; align-items: center; z-index: 20; }
+    .seat-left { grid-area: left-seat; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; z-index: 20; width: 100%; }
+    .seat-right { grid-area: right-seat; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; z-index: 20; width: 100%; }
     .center-board-wrap {
       grid-area: center-board;
       display: flex;
@@ -360,7 +370,6 @@
       max-height: 100%;
     }
 
-    /* Center Timer & Turn Pill Above Board */
     .board-center-status {
       display: flex;
       align-items: center;
@@ -406,7 +415,7 @@
       to   { transform: scale(1.08); }
     }
 
-    /* ================= OPPONENTS TACTILE TABLEAU (TOP / LEFT / RIGHT) ================= */
+    /* ================= OPPONENTS TACTILE TABLEAU ================= */
     .opp-card {
       display: flex;
       align-items: center;
@@ -419,11 +428,7 @@
       transition: 0.2s;
       box-shadow: 0 6px 18px rgba(0,0,0,0.65);
     }
-    .opp-card.side-seat {
-      flex-direction: column;
-      align-items: stretch;
-      max-width: 100%;
-    }
+    .opp-card.side-seat { flex-direction: column; align-items: stretch; max-width: 100%; }
     .opp-card.active-turn {
       border-color: var(--gold-bright);
       box-shadow: 0 0 18px rgba(229, 184, 105, 0.45);
@@ -431,22 +436,11 @@
     }
     .opp-card.offline, .opp-card.surrendered { opacity: 0.42; }
 
-    .opp-nobles-col {
-      display: flex;
-      gap: 3px;
-      align-items: center;
-    }
+    .opp-nobles-col { display: flex; gap: 3px; align-items: center; }
     .opp-noble-tile {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      border: 1px solid var(--gold);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-end;
-      padding: 1px;
+      width: 26px; height: 26px; border-radius: 6px;
+      border: 1px solid var(--gold); position: relative; overflow: hidden;
+      display: flex; align-items: flex-start; justify-content: flex-end; padding: 1px;
     }
     .noble-pts-badge {
       background: rgba(12, 8, 5, 0.92);
@@ -459,52 +453,27 @@
       z-index: 3;
     }
 
-    .opp-tableau {
-      display: flex;
-      gap: 4px;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .opp-col {
-      width: 23px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
+    .opp-tableau { display: flex; gap: 4px; align-items: flex-end; justify-content: center; }
+    .opp-col { width: 23px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .opp-card-stack { width: 22px; position: relative; }
     .opp-mini-card {
-      width: 22px;
-      height: 28px;
-      border-radius: 4px;
-      border: 1px solid rgba(255,255,255,0.8);
-      position: absolute;
-      left: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 22px; height: 28px; border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.8); position: absolute; left: 0;
+      display: flex; align-items: center; justify-content: center;
       box-shadow: 0 2px 4px rgba(0,0,0,0.9);
     }
     .opp-empty-card {
-      width: 22px;
-      height: 28px;
-      border-radius: 4px;
-      border: 1px dashed rgba(255,255,255,0.18);
-      background: rgba(0,0,0,0.28);
+      width: 22px; height: 28px; border-radius: 4px;
+      border: 1px dashed rgba(255,255,255,0.18); background: rgba(0,0,0,0.28);
     }
     .opp-coin-wrap { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
     .opp-empty-coin { width: 18px; height: 18px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.16); }
     .opp-coin-disc {
-      width: 21px;
-      height: 21px;
-      border-radius: 50%;
+      width: 21px; height: 21px; border-radius: 50%;
       border: 1.5px dashed rgba(255,255,255,0.8);
       box-shadow: 0 2px 0 #120b08, 0 3px 5px rgba(0,0,0,0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.68rem; font-weight: 900;
     }
 
     /* Center Tabletop Surface */
@@ -764,7 +733,7 @@
     .card-actions-hover {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(10,7,5,0.2) 0%, rgba(10,7,5,0.9) 62%);
+      background: linear-gradient(180deg, rgba(10,7,5,0.2) 0%, rgba(10,7,5,0.92) 60%);
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
       gap: 4px;
       opacity: 0;
@@ -855,16 +824,8 @@
       opacity: 1;
       transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.2s ease;
     }
-    .player-dock.collapsed .dock-toggle-bar {
-      border-bottom: none;
-      margin-bottom: 0;
-      padding-bottom: 0;
-    }
-    .player-dock.collapsed .dock-body-content {
-      max-height: 0;
-      opacity: 0;
-      pointer-events: none;
-    }
+    .player-dock.collapsed .dock-toggle-bar { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .player-dock.collapsed .dock-body-content { max-height: 0; opacity: 0; pointer-events: none; }
 
     .player-identity-box {
       display: flex;
@@ -877,38 +838,15 @@
       border-radius: 10px;
     }
 
-    .my-owned-nobles-strip {
-      display: flex;
-      gap: 5px;
-      margin-top: 4px;
-      flex-wrap: wrap;
-    }
+    .my-owned-nobles-strip { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
     .owned-noble-card {
-      width: 38px;
-      height: 38px;
-      border-radius: 7px;
-      border: 1.5px solid var(--gold-bright);
-      position: relative;
-      overflow: hidden;
-      padding: 2px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-end;
+      width: 38px; height: 38px; border-radius: 7px;
+      border: 1.5px solid var(--gold-bright); position: relative; overflow: hidden;
+      padding: 2px; display: flex; align-items: flex-start; justify-content: flex-end;
     }
 
-    .player-unified-tableau {
-      display: flex;
-      gap: clamp(8px, 1.1vw, 14px);
-      align-items: flex-end;
-    }
-
-    .unified-column {
-      width: clamp(54px, 5vw, 66px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-    }
+    .player-unified-tableau { display: flex; gap: clamp(8px, 1.1vw, 14px); align-items: flex-end; }
+    .unified-column { width: clamp(54px, 5vw, 66px); display: flex; flex-direction: column; align-items: center; gap: 5px; }
 
     .empty-card-outline {
       width: clamp(52px, 4.8vw, 64px);
@@ -916,117 +854,56 @@
       border-radius: 7px;
       border: 1.5px dashed rgba(255,255,255,0.14);
       background: rgba(0,0,0,0.22);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
       opacity: 0.55;
     }
 
-    .stacked-cards-container {
-      width: clamp(52px, 4.8vw, 64px);
-      position: relative;
-    }
-
+    .stacked-cards-container { width: clamp(52px, 4.8vw, 64px); position: relative; }
     .owned-physical-card {
       width: clamp(52px, 4.8vw, 64px);
       aspect-ratio: 57 / 89;
       border-radius: 7px;
       border: 1.5px solid rgba(255,255,255,0.45);
       background: #1f1713;
-      position: absolute;
-      left: 0;
-      overflow: hidden;
+      position: absolute; left: 0; overflow: hidden;
       box-shadow: 0 -2px 5px rgba(0,0,0,0.75), 0 3px 8px rgba(0,0,0,0.8);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: flex; flex-direction: column; justify-content: space-between;
       transition: transform 0.18s ease;
     }
-    .owned-physical-card:hover {
-      transform: translateY(-8px) scale(1.08);
-      z-index: 40 !important;
-    }
+    .owned-physical-card:hover { transform: translateY(-8px) scale(1.08); z-index: 40 !important; }
 
     .owned-card-strip {
-      height: 19px;
-      padding: 1px 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      height: 19px; padding: 1px 4px;
+      display: flex; justify-content: space-between; align-items: center;
       background: rgba(10, 7, 5, 0.9);
       border-bottom: 1px solid rgba(255,255,255,0.2);
       z-index: 2;
     }
 
-    .coin-stack-slot {
-      width: 40px;
-      height: 40px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .empty-coin-outline {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(255, 255, 255, 0.15);
-      background: rgba(0, 0, 0, 0.25);
-    }
-
+    .coin-stack-slot { width: 40px; height: 40px; position: relative; display: flex; align-items: center; justify-content: center; }
+    .empty-coin-outline { width: 34px; height: 34px; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.25); }
     .stacked-coin-disc {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      position: absolute;
-      left: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 36px; height: 36px; border-radius: 50%; position: absolute; left: 2px;
+      display: flex; align-items: center; justify-content: center;
       border: 2px dashed rgba(255,255,255,0.7);
       box-shadow: 0 2px 0 #120b08, 0 4px 6px rgba(0,0,0,0.85), inset 0 2px 3px rgba(255,255,255,0.4);
     }
-
     .coin-stack-qty {
-      position: absolute;
-      bottom: -2px;
-      right: -2px;
-      background: #140d09;
-      color: var(--gold-bright);
-      border: 1.5px solid var(--gold);
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 900;
-      padding: 0 5px;
-      line-height: 1.3;
-      z-index: 15;
+      position: absolute; bottom: -2px; right: -2px;
+      background: #140d09; color: var(--gold-bright);
+      border: 1.5px solid var(--gold); border-radius: 999px;
+      font-size: 0.68rem; font-weight: 900; padding: 0 5px; line-height: 1.3; z-index: 15;
     }
 
-    /* Kartu Booking di Sisi Kanan */
     .reserved-hand { display: flex; gap: 6px; }
-    .res-slot {
-      width: clamp(50px, 4.6vw, 60px);
-      aspect-ratio: 57 / 89;
-      position: relative;
-      cursor: pointer;
-    }
+    .res-slot { width: clamp(50px, 4.6vw, 60px); aspect-ratio: 57 / 89; position: relative; cursor: pointer; }
     .res-slot:hover { z-index: 35; }
     .res-physical-card {
-      width: 100%;
-      height: 100%;
-      border-radius: 7px;
-      border: 1.5px solid var(--gold);
-      background: #241914;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.75);
-      transition: transform 0.16s ease;
-      pointer-events: none;
+      width: 100%; height: 100%; border-radius: 7px;
+      border: 1.5px solid var(--gold); background: #241914; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: 0 4px 8px rgba(0,0,0,0.75);
+      transition: transform 0.16s ease; pointer-events: none;
     }
     .res-slot:hover .res-physical-card { transform: translateY(-6px) scale(1.1); }
     .res-physical-card.affordable { border: 2px solid #4ade80; box-shadow: 0 0 12px rgba(74,222,128,0.6); }
@@ -1061,38 +938,19 @@
       100% { opacity: 0; transform: translateY(-15px); }
     }
 
-    /* ================= FLYING ANIMATION LAYER ================= */
-    #flying-fx-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 999;
-      overflow: hidden;
-    }
+    #flying-fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; }
     .flying-token-fx {
-      position: fixed;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
+      position: fixed; width: 40px; height: 40px; border-radius: 50%;
       border: 2.5px dashed rgba(255,255,255,0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       box-shadow: 0 10px 24px rgba(0,0,0,0.85), 0 0 18px rgba(255,224,158,0.65);
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s ease;
     }
     .flying-card-fx {
-      position: fixed;
-      width: 72px;
-      aspect-ratio: 57 / 89;
-      border-radius: 9px;
-      border: 2px solid var(--gold-bright);
-      background: #1c1613;
-      overflow: hidden;
+      position: fixed; width: 72px; aspect-ratio: 57 / 89; border-radius: 9px;
+      border: 2px solid var(--gold-bright); background: #1c1613; overflow: hidden;
       box-shadow: 0 18px 36px rgba(0,0,0,0.9), 0 0 24px rgba(255,224,158,0.75);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: flex; flex-direction: column; justify-content: space-between;
       transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.78s ease;
     }
 
@@ -1106,17 +964,11 @@
       box-shadow: 0 24px 60px rgba(0,0,0,0.9);
     }
     .title-tag {
-      display: inline-block;
-      font-size: 0.66rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(229, 184, 105, 0.16);
-      border: 1px solid rgba(229, 184, 105, 0.5);
-      color: var(--gold-bright);
-      margin-top: 2px;
+      display: inline-block; font-size: 0.66rem; padding: 2px 7px; border-radius: 999px;
+      background: rgba(229, 184, 105, 0.16); border: 1px solid rgba(229, 184, 105, 0.5);
+      color: var(--gold-bright); margin-top: 2px;
     }
 
-    /* Discard Stepper Controls */
     .discard-chip-box {
       background: rgba(255,255,255,0.06);
       border: 1px solid rgba(229, 184, 105, 0.25);
@@ -1124,29 +976,14 @@
       border-radius: 10px;
       min-width: 82px;
     }
-    .discard-stepper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
+    .discard-stepper { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
     .step-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      border: 1px solid var(--gold);
-      background: rgba(229, 184, 105, 0.18);
-      color: var(--gold-bright);
-      font-weight: 900;
-      cursor: pointer;
+      width: 24px; height: 24px; border-radius: 6px;
+      border: 1px solid var(--gold); background: rgba(229, 184, 105, 0.18);
+      color: var(--gold-bright); font-weight: 900; cursor: pointer;
     }
-    .step-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
+    .step-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-    /* Compact adjustments for short screens (e.g. 13-inch 1366x768) */
     @media (max-height: 820px) {
       :root {
         --card-w: clamp(54px, 5.4vw, 68px);
@@ -1165,8 +1002,8 @@
 </head>
 <body>
 
-  <!-- Watermark -->
-  <div class="rey-watermark">made by rey</div>
+  <!-- Watermark + Version Badge -->
+  <div class="rey-watermark" id="version-watermark">made by rey • v1.4.0</div>
 
   <!-- Witty Alert Container -->
   <div class="witty-alert-stack" id="witty-alert-stack"></div>
@@ -1176,68 +1013,98 @@
 
   <!-- ================= LOBBY SCREEN ================= -->
   <div id="lobby-screen">
-    <div class="lobby-card" id="entry-panel">
-      <div class="brand-title">SPLENDOR</div>
-      <div class="brand-sub">Tactile Renaissance • Online Party</div>
+    <div class="lobby-layout-grid" id="entry-panel">
+      <!-- Left Column: Create / Join Form -->
+      <div class="lobby-card">
+        <div class="brand-title">SPREYDOR</div>
+        <div class="brand-sub">Guild of Gems • Renaissance Trade (<span id="lobby-ver-label">v1.4.0</span>)</div>
 
-      <div class="server-status-bar">
-        <span class="status-dot" id="conn-dot"></span>
-        <span id="conn-text">Menghubungkan ke server game...</span>
-      </div>
-
-      <div class="form-group">
-        <label>Nama Pedagang (Merchant)</label>
-        <input type="text" id="input-name" placeholder="Masukkan nama panggilan..." maxlength="16" />
-      </div>
-
-      <div class="form-group">
-        <label>Pilih Lambang Guild</label>
-        <div class="avatar-picker" id="avatar-picker">
-          <div class="avatar-opt selected" data-av="👑">👑</div>
-          <div class="avatar-opt" data-av="🦁">🦁</div>
-          <div class="avatar-opt" data-av="🦅">🦅</div>
-          <div class="avatar-opt" data-av="⚜️">⚜️</div>
-          <div class="avatar-opt" data-av="🐉">🐉</div>
-          <div class="avatar-opt" data-av="🦊">🦊</div>
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <div class="form-group">
-          <label>Kapasitas Room</label>
-          <select id="select-max-players">
-            <option value="2">2 Pemain (Duel)</option>
-            <option value="3">3 Pemain</option>
-            <option value="4" selected>4 Pemain (Full Party)</option>
-          </select>
+        <div class="server-status-bar">
+          <span class="status-dot" id="conn-dot"></span>
+          <span id="conn-text">Menghubungkan ke server game...</span>
         </div>
 
         <div class="form-group">
-          <label>Timer Giliran</label>
-          <select id="select-turn-timer">
-            <option value="0" selected>No Timer (Santai)</option>
-            <option value="60">60 Detik / Giliran</option>
-            <option value="45">45 Detik / Giliran</option>
-          </select>
+          <label>Nama Pedagang (Merchant)</label>
+          <input type="text" id="input-name" placeholder="Masukkan nama panggilan..." maxlength="16" />
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Lambang Guild</label>
+          <div class="avatar-picker" id="avatar-picker">
+            <div class="avatar-opt selected" data-av="👑">👑</div>
+            <div class="avatar-opt" data-av="🦁">🦁</div>
+            <div class="avatar-opt" data-av="🦅">🦅</div>
+            <div class="avatar-opt" data-av="⚜️">⚜️</div>
+            <div class="avatar-opt" data-av="🐉">🐉</div>
+            <div class="avatar-opt" data-av="🦊">🦊</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+          <div class="form-group">
+            <label>Kapasitas</label>
+            <select id="select-max-players">
+              <option value="2">2 Pemain</option>
+              <option value="3">3 Pemain</option>
+              <option value="4" selected>4 Pemain</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Timer Giliran</label>
+            <select id="select-turn-timer">
+              <option value="0" selected>No Timer</option>
+              <option value="60">60 Detik</option>
+              <option value="45">45 Detik</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Akses Room</label>
+            <select id="select-room-privacy">
+              <option value="public" selected>🌐 Publik</option>
+              <option value="private">🔒 Terkunci</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%" onclick="createRoom()">+ Buat Party Room Baru</button>
+
+        <div style="margin: 12px 0; text-align:center; color:var(--text-muted); font-size:0.75rem;">— ATAU MASUKKAN KODE ROOM TERKUNCI —</div>
+
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="input-room-code" placeholder="Kode Room (cth: SPR-84X)" style="text-transform:uppercase;" />
+          <button class="btn btn-secondary" onclick="joinRoom()">Gabung</button>
         </div>
       </div>
 
-      <button class="btn btn-primary" style="width:100%" onclick="createRoom()">+ Buat Party Room Baru</button>
+      <!-- Right Column: Public Room Browser -->
+      <div class="lobby-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="font-family:Georgia,serif; font-weight:800; color:var(--gold-bright); font-size:1.05rem;">🌐 Room Publik Tersedia</div>
+          <button class="btn btn-secondary" style="padding:4px 10px; font-size:0.72rem;" onclick="refreshRoomList()">↻ Refresh</button>
+        </div>
+        <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">
+          Klik <strong>Gabung</strong> pada room terbuka di bawah ini, atau buat room lalu tambah <strong>Bot AI</strong> untuk latihan solo:
+        </p>
 
-      <div style="margin: 14px 0; text-align:center; color:var(--text-muted); font-size:0.78rem;">— ATAU GABUNG ROOM TEMAN —</div>
-
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="input-room-code" placeholder="Kode Room (cth: GEM-84X)" style="text-transform:uppercase;" />
-        <button class="btn btn-secondary" onclick="joinRoom()">Gabung</button>
+        <div class="public-rooms-list" id="public-rooms-list">
+          <div style="text-align:center; padding:28px 12px; color:var(--text-muted); font-size:0.82rem; border:1px dashed rgba(255,255,255,0.12); border-radius:12px;">
+            Belum ada room publik yang menunggu pemain.<br/>Buat room baru di sebelah kiri!
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- Waiting Room Panel -->
-    <div class="lobby-card" id="waiting-panel" style="display:none;">
+    <div class="lobby-card" id="waiting-panel" style="display:none; max-width:520px;">
       <div class="room-header-box">
         <div>
-          <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Kode Party Room</div>
-          <div class="room-code-text" id="display-room-code">GEM-XXX</div>
+          <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">
+            Kode Party Room <span id="display-room-privacy" style="color:var(--gold-bright); font-weight:800;">• 🌐 Publik</span>
+          </div>
+          <div class="room-code-text" id="display-room-code">SPR-XXX</div>
           <div style="font-size:0.7rem; color:var(--gold); margin-top:2px;" id="display-room-timer">⏱️ Mode: No Timer</div>
         </div>
         <div style="display:flex; gap:6px;">
@@ -1246,8 +1113,13 @@
         </div>
       </div>
 
-      <div style="font-size:0.78rem; color:var(--gold); margin-bottom:8px; text-transform:uppercase;">
-        Daftar Pemain (<span id="player-count-label">1/4</span>)
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:0.78rem; color:var(--gold); text-transform:uppercase;">
+          Daftar Pemain (<span id="player-count-label">1/4</span>)
+        </span>
+        <button class="btn btn-secondary" id="btn-add-bot" style="padding:4px 10px; font-size:0.74rem; display:none;" onclick="addBotPlayer()">
+          + Tambah Bot AI
+        </button>
       </div>
       <div id="lobby-players-list"></div>
 
@@ -1260,7 +1132,6 @@
 
   <!-- ================= GAME SCREEN ================= -->
   <div id="game-screen">
-    <!-- Live Action Ticker -->
     <div class="action-ticker-box">
       <div class="ticker-label">📜 Aktivitas Terakhir</div>
       <div id="live-ticker-text">Meja siap dimainkan...</div>
@@ -1268,7 +1139,7 @@
 
     <div class="top-hud">
       <div style="display:flex; align-items:center; gap:8px;">
-        <span style="font-family:Georgia,serif; font-weight:800; color:var(--gold-bright);">SPLENDOR</span>
+        <span style="font-family:Georgia,serif; font-weight:800; color:var(--gold-bright); letter-spacing:2px;">SPREYDOR</span>
         <span id="hud-room-code" style="font-family:monospace; font-size:0.75rem; padding:2px 6px; border:1px solid var(--border-gold); border-radius:6px;"></span>
       </div>
 
@@ -1287,13 +1158,9 @@
 
     <!-- 4-Sided Real-Life Tabletop Arena -->
     <div class="tabletop-viewport">
-      <!-- Top Seat Opponent -->
       <div class="seat-top" id="seat-top"></div>
-
-      <!-- Left Seat Opponent -->
       <div class="seat-left" id="seat-left"></div>
 
-      <!-- Center Board + Top-Center Turn & Timer Status -->
       <div class="center-board-wrap">
         <div class="board-center-status" id="board-center-status">
           <span id="turn-banner" style="font-size:0.82rem; font-weight:800; color:#4ade80;"></span>
@@ -1312,15 +1179,13 @@
         </div>
       </div>
 
-      <!-- Right Seat Opponent -->
       <div class="seat-right" id="seat-right"></div>
     </div>
 
-    <!-- Floating Draft Bar -->
     <div class="draft-floating-bar" id="draft-bar">
       <span id="draft-label" style="font-size:0.8rem; color:var(--gold-bright);"></span>
-      <button id="btn-confirm-gems" class="btn btn-primary" style="padding:5px 12px; font-size:0.78rem;" onclick="confirmTakeGems()">Ambil Token</button>
-      <button class="btn btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="clearDraft()">Batal</button>
+      <button id="btn-confirm-gems" class="btn btn-primary" style="padding:5px 12px; font-size:0.78rem;" onclick="confirmTakeGems()">Ambil Token [Enter]</button>
+      <button class="btn btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="clearDraft()">Batal [Esc]</button>
     </div>
 
     <!-- Collapsible Bottom Real-Life Player Mat -->
@@ -1365,7 +1230,11 @@
   </div>
 
 <script>
-  const BACKEND_URL = "https://mines-defense-park-imports.trycloudflare.com"; // AUTO_TUNNEL_URL
+  const APP_VERSION = "v1.4.0";
+  const BACKEND_URL = "https://PLACEHOLDER.trycloudflare.com"; // AUTO_TUNNEL_URL
+
+  document.getElementById('version-watermark').textContent = `made by rey • ${APP_VERSION}`;
+  document.getElementById('lobby-ver-label').textContent = APP_VERSION;
 
   const socket = io(BACKEND_URL);
 
@@ -1374,8 +1243,9 @@
     const txt = document.getElementById('conn-text');
     if (dot && txt) {
       dot.className = 'status-dot online';
-      txt.textContent = 'Terhubung ke Server Game (Online)';
+      txt.textContent = `Terhubung ke Server SPREYDOR (${APP_VERSION})`;
     }
+    socket.emit('rooms:getList');
   });
 
   socket.on('disconnect', () => {
@@ -1396,13 +1266,75 @@
     }
   });
 
+  // ================= KEYBOARD SHORTCUTS (ENTER / ESC) =================
+  document.addEventListener('keydown', (e) => {
+    if (!currentRoom || currentRoom.status !== 'playing') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+    if (e.key === 'Escape') {
+      if (isBookingMode || Object.keys(draftGems).length > 0) {
+        clearDraft();
+        playChime(440, 0.08);
+      }
+    } else if (e.key === 'Enter') {
+      const entries = Object.entries(draftGems).filter(([, v]) => v > 0);
+      if (entries.length > 0 && !isBookingMode) {
+        confirmTakeGems();
+      }
+    }
+  });
+
+  // ================= PUBLIC ROOM BROWSER LISTENER =================
+  socket.on('rooms:list', (list) => {
+    const container = document.getElementById('public-rooms-list');
+    if (!container) return;
+
+    if (!list || list.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center; padding:28px 12px; color:var(--text-muted); font-size:0.8rem; border:1px dashed rgba(255,255,255,0.12); border-radius:12px;">
+          Belum ada room publik yang menunggu pemain.<br/>Buat room baru di sebelah kiri!
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = list.map(r => `
+      <div class="public-room-item">
+        <div>
+          <div style="font-weight:800; color:var(--gold-bright); font-size:0.88rem;">
+            ${r.hostAvatar} Room ${r.hostName} <span style="font-family:monospace; font-size:0.75rem; color:var(--text-muted);">(${r.code})</span>
+          </div>
+          <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">
+            👥 ${r.playerCount}/${r.maxPlayers} Pemain • ⏱️ ${r.turnDurationSec > 0 ? r.turnDurationSec + 's/giliran' : 'Santai'}
+          </div>
+        </div>
+        <button class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem;" onclick="joinPublicRoom('${r.code}')">Gabung</button>
+      </div>
+    `).join('');
+  });
+
+  function refreshRoomList() {
+    socket.emit('rooms:getList');
+    playChime(600, 0.08);
+  }
+
+  function joinPublicRoom(code) {
+    const playerName = document.getElementById('input-name').value.trim() || 'Merchant';
+    localStorage.setItem('spreydor_player_name', playerName);
+    socket.emit('room:join', { code, sessionId, playerName, avatar: selectedAvatar }, (res) => {
+      if (!res.ok) return alert(res.error);
+      localStorage.setItem('spreydor_room_code', res.code);
+      playChime(660, 0.15);
+    });
+  }
+
   const GEM_LIST = ['white', 'blue', 'green', 'red', 'black'];
   const ALL_GEMS = ['white', 'blue', 'green', 'red', 'black', 'gold'];
 
-  let sessionId = localStorage.getItem('splendor_session_id');
+  let sessionId = localStorage.getItem('spreydor_session_id');
   if (!sessionId) {
     sessionId = 'sess_' + Math.random().toString(36).slice(2, 11);
-    localStorage.setItem('splendor_session_id', sessionId);
+    localStorage.setItem('spreydor_session_id', sessionId);
   }
 
   let selectedAvatar = '👑';
@@ -1445,7 +1377,6 @@
     setTimeout(() => playChime(880, 0.22), 130);
   }
 
-  // ================= COUNTDOWN TIMER UI =================
   function syncTurnTimerUI(room) {
     if (timerInterval) {
       clearInterval(timerInterval);
@@ -1464,23 +1395,17 @@
       const remainMs = Math.max(0, room.game.turnDeadline - Date.now());
       const sec = Math.ceil(remainMs / 1000);
       pill.textContent = `⏱️ ${sec}s`;
-      if (sec <= 10) {
-        pill.classList.add('urgent');
-      } else {
-        pill.classList.remove('urgent');
-      }
+      if (sec <= 10) pill.classList.add('urgent');
+      else pill.classList.remove('urgent');
     };
     updateTick();
     timerInterval = setInterval(updateTick, 300);
   }
 
-  // ================= WITTY ALERTS SYSTEM =================
   function showWittyAlert(text) {
     const stack = document.getElementById('witty-alert-stack');
     if (!stack) return;
-    if (stack.children.length >= 2) {
-      stack.firstElementChild.remove();
-    }
+    if (stack.children.length >= 2) stack.firstElementChild.remove();
     const toast = document.createElement('div');
     toast.className = 'witty-toast';
     toast.textContent = text;
@@ -1497,7 +1422,7 @@
 
     if (!oldG.finalRoundTriggered && newG.finalRoundTriggered) {
       const leader = newRoom.players.find(p => p.points >= 15);
-      showWittyAlert(`🚨 ${leader ? leader.name : 'Seseorang'} tembus 15 poin! Ronde terakhir, jangan panik!`);
+      showWittyAlert(`🚨 ${leader ? leader.name : 'Seseorang'} tembus 15 poin! Ronde terakhir!`);
       return;
     }
 
@@ -1506,13 +1431,13 @@
       if (!op) continue;
 
       if (!op.surrendered && np.surrendered) {
-        showWittyAlert(`🏳️ ${np.name} kibarkan bendera putih! Koinnya langsung disita bank.`);
+        showWittyAlert(`🏳️ ${np.name} kibarkan bendera putih! Koinnya disita bank.`);
         continue;
       }
 
       if (np.nobles.length > op.nobles.length) {
         const latestNoble = np.nobles[np.nobles.length - 1];
-        showWittyAlert(`👑 Bangsawan ${latestNoble.name} kepincut sama ${np.name}! Auto +3 poin!`);
+        showWittyAlert(`👑 Bangsawan ${latestNoble.name} merapat ke ${np.name}! Auto +3 poin!`);
         continue;
       }
 
@@ -1522,11 +1447,11 @@
         const newTokenSum = Object.values(np.tokens).reduce((a, b) => a + b, 0);
 
         if (bought.points >= 4) {
-          showWittyAlert(`💎 Sultan ${np.name} borong kartu sultan (+${bought.points} poin)! Dompet lawan bergetar.`);
+          showWittyAlert(`💎 Sultan ${np.name} borong kartu sultan (+${bought.points} poin)!`);
         } else if (oldTokenSum === newTokenSum) {
-          showWittyAlert(`🤑 ${np.name} beli kartu GRATIS modal diskon! Kasir bank menangis.`);
+          showWittyAlert(`🤑 ${np.name} beli kartu GRATIS modal diskon!`);
         } else if (np.points >= 12 && op.points < 12) {
-          showWittyAlert(`🔥 ${np.name} udah ${np.points} poin! Hati-hati ditikung di tikungan terakhir!`);
+          showWittyAlert(`🔥 ${np.name} udah ${np.points} poin! Hati-hati ditikung!`);
         }
         continue;
       }
@@ -1539,14 +1464,13 @@
       const oldTotal = Object.values(op.tokens).reduce((a, b) => a + b, 0);
       const newTotal = Object.values(np.tokens).reduce((a, b) => a + b, 0);
       if (newTotal > 10 && oldTotal <= 10) {
-        showWittyAlert(`💰 ${np.name} rakus banget ambil koin sampai meluber (>10)! Balikin woy!`);
+        showWittyAlert(`💰 ${np.name} ambil koin sampai meluber (>10)! Kembalikan!`);
       } else if (newTotal === 10 && oldTotal < 10) {
-        showWittyAlert(`🏦 ${np.name} menimbun 10 koin penuh! Udah kayak tengkulak permata.`);
+        showWittyAlert(`🏦 ${np.name} menimbun 10 koin penuh!`);
       }
     }
   }
 
-  // ================= FLYING CARD & TOKEN ANIMATIONS =================
   function animateFlyingObjects(oldRoom, newRoom) {
     if (!oldRoom || !oldRoom.game || !newRoom.game) return;
     if (oldRoom.code !== newRoom.code) return;
@@ -1659,7 +1583,6 @@
     `;
   }
 
-  // ================= LOCAL RENAISSANCE ART GALLERY =================
   function fallbackScenicSVG(tier, bonus) {
     const palettes = {
       white: ['#334155', '#94a3b8', '#f8fafc'],
@@ -1718,8 +1641,8 @@
     });
   });
 
-  const savedRoom = localStorage.getItem('splendor_room_code');
-  const savedName = localStorage.getItem('splendor_player_name');
+  const savedRoom = localStorage.getItem('spreydor_room_code');
+  const savedName = localStorage.getItem('spreydor_player_name');
   if (savedName) document.getElementById('input-name').value = savedName;
   if (savedRoom) {
     socket.emit('room:join', {
@@ -1728,7 +1651,7 @@
       playerName: savedName || 'Merchant',
       avatar: selectedAvatar
     }, (res) => {
-      if (!res.ok) localStorage.removeItem('splendor_room_code');
+      if (!res.ok) localStorage.removeItem('spreydor_room_code');
     });
   }
 
@@ -1736,12 +1659,13 @@
     const playerName = document.getElementById('input-name').value.trim() || 'Merchant';
     const maxPlayers = document.getElementById('select-max-players').value;
     const turnDurationSec = document.getElementById('select-turn-timer').value;
-    localStorage.setItem('splendor_player_name', playerName);
-    socket.emit('room:create', { sessionId, playerName, avatar: selectedAvatar, maxPlayers, turnDurationSec }, (res) => {
-      if (res.ok) {
-        localStorage.setItem('splendor_room_code', res.code);
-        playChime(660, 0.15);
-      }
+    const isPrivate = document.getElementById('select-room-privacy').value === 'private';
+
+    localStorage.setItem('spreydor_player_name', playerName);
+    socket.emit('room:create', { sessionId, playerName, avatar: selectedAvatar, maxPlayers, turnDurationSec, isPrivate }, (res) => {
+      if (!res.ok) return alert(res.error);
+      localStorage.setItem('spreydor_room_code', res.code);
+      playChime(660, 0.15);
     });
   }
 
@@ -1749,11 +1673,24 @@
     const playerName = document.getElementById('input-name').value.trim() || 'Merchant';
     const code = document.getElementById('input-room-code').value.trim().toUpperCase();
     if (!code) return alert('Masukkan kode room terlebih dahulu.');
-    localStorage.setItem('splendor_player_name', playerName);
+    localStorage.setItem('spreydor_player_name', playerName);
     socket.emit('room:join', { code, sessionId, playerName, avatar: selectedAvatar }, (res) => {
       if (!res.ok) return alert(res.error);
-      localStorage.setItem('splendor_room_code', res.code);
+      localStorage.setItem('spreydor_room_code', res.code);
       playChime(660, 0.15);
+    });
+  }
+
+  function addBotPlayer() {
+    socket.emit('room:addBot', (res) => {
+      if (res && !res.ok) alert(res.error);
+      else playChime(640, 0.1);
+    });
+  }
+
+  function removeBotPlayer(botSessionId) {
+    socket.emit('room:removeBot', { botSessionId }, () => {
+      playChime(480, 0.08);
     });
   }
 
@@ -1799,7 +1736,7 @@
 
   function leaveRoom() {
     socket.emit('room:leave', () => {
-      localStorage.removeItem('splendor_room_code');
+      localStorage.removeItem('spreydor_room_code');
       currentRoom = null;
       prevRoom = null;
       wasMyTurn = false;
@@ -1807,8 +1744,9 @@
       document.getElementById('action-modal').style.display = 'none';
       document.getElementById('game-screen').style.display = 'none';
       document.getElementById('lobby-screen').style.display = 'flex';
-      document.getElementById('entry-panel').style.display = 'block';
+      document.getElementById('entry-panel').style.display = 'grid';
       document.getElementById('waiting-panel').style.display = 'none';
+      socket.emit('rooms:getList');
     });
   }
 
@@ -1817,7 +1755,7 @@
       if (res && !res.ok) alert(res.error);
       else {
         playChime(660, 0.16);
-        showWittyAlert('🔄 Ronde baru dimulai! Semoga hoki tidak ampas lagi.');
+        showWittyAlert('🔄 Ronde baru SPREYDOR dimulai! Semoga hoki berpihak.');
       }
     });
   }
@@ -1840,7 +1778,7 @@
         animateFlyingObjects(oldSnapshot, room);
         evaluateWittyEvents(oldSnapshot, room);
       } else if ((!oldSnapshot || oldSnapshot.status === 'lobby') && room.status === 'playing') {
-        showWittyAlert('🎲 Meja dibuka! Siapa cepat dia dapat, siapa lambat dapat ampas.');
+        showWittyAlert('🎲 Meja SPREYDOR dibuka! Kumpulkan 15 poin untuk menang.');
       }
       prevRoom = room;
     }
@@ -1850,7 +1788,7 @@
     const sender = currentRoom?.players.find(p => p.sessionId === senderId);
     const pop = document.createElement('div');
     pop.className = 'floating-emote-pop';
-    pop.innerHTML = `${sender ? sender.avatar + ' ' + sender.name : 'Pemain'}: <strong style="font-size:1.3rem;">${emote}</strong>`;
+    pop.textContent = `${sender ? sender.avatar + ' ' + sender.name : 'Pemain'}: ${emote}`;
     document.body.appendChild(pop);
     playChime(740, 0.1);
     setTimeout(() => pop.remove(), 2400);
@@ -1863,11 +1801,19 @@
     document.getElementById('waiting-panel').style.display = 'block';
 
     document.getElementById('display-room-code').textContent = room.code;
+    document.getElementById('display-room-privacy').textContent = room.isPrivate ? '• 🔒 Terkunci (Kode)' : '• 🌐 Publik';
     document.getElementById('display-room-timer').textContent =
       room.turnDurationSec > 0 ? `⏱️ Mode Timer: ${room.turnDurationSec} Detik / Giliran` : '⏱️ Mode: No Timer (Santai)';
     document.getElementById('player-count-label').textContent = `${room.players.length}/${room.maxPlayers}`;
 
     const me = room.players.find(p => p.sessionId === sessionId);
+    const addBotBtn = document.getElementById('btn-add-bot');
+    if (me?.isHost && room.players.length < room.maxPlayers) {
+      addBotBtn.style.display = 'inline-block';
+    } else {
+      addBotBtn.style.display = 'none';
+    }
+
     const list = document.getElementById('lobby-players-list');
     list.innerHTML = room.players.map(p => `
       <div class="player-slot">
@@ -1875,12 +1821,14 @@
           <span style="font-size:1.2rem; margin-right:8px;">${p.avatar}</span>
           <strong>${p.name}</strong> ${p.sessionId === sessionId ? '(Kamu)' : ''}
         </div>
-        <div>
+        <div style="display:flex; align-items:center; gap:6px;">
           ${p.isHost
             ? '<span class="badge badge-ready">Host</span>'
-            : p.ready
-              ? '<span class="badge badge-ready">Ready</span>'
-              : '<span class="badge badge-wait">Menunggu</span>'}
+            : p.isBot
+              ? `<span class="badge badge-ready">Bot AI</span> ${me?.isHost ? `<button class="btn btn-danger" style="padding:2px 7px; font-size:0.68rem;" onclick="removeBotPlayer('${p.sessionId}')">✕</button>` : ''}`
+              : p.ready
+                ? '<span class="badge badge-ready">Ready</span>'
+                : '<span class="badge badge-wait">Menunggu</span>'}
         </div>
       </div>
     `).join('');
@@ -1922,6 +1870,7 @@
       affordable,
       missing,
       goldNeeded: Math.max(0, totalShortfall),
+      goldRemaining: Math.max(0, goldLeftAfterCovering),
       netShortfallAfterGold: Math.max(0, -goldLeftAfterCovering)
     };
   }
@@ -2096,7 +2045,6 @@
     const activePlayer = room.players[g.turnIndex];
     const isMyTurn = activePlayer.sessionId === sessionId && g.phase === 'ACTION' && !me.surrendered;
 
-    // Trigger Visual Aura Giliran Kita
     gameScreen.classList.toggle('my-turn-active', isMyTurn);
     const centerStatus = document.getElementById('board-center-status');
     centerStatus.classList.toggle('is-mine', isMyTurn);
@@ -2130,9 +2078,7 @@
             ? (isBookingMode ? '🪙 PILIH KARTU UNTUK BOOKING!' : '⚡ GILIRAN KAMU BERTINDAK!')
             : `⏳ Giliran ${activePlayer.name}...`;
 
-    // Render 4-Sided Table Seats
     renderFourSidedOpponents(room, activePlayer, g);
-
     renderGemBankOnly(room);
     updateDraftBar();
 
@@ -2172,8 +2118,8 @@
         if (!isBookingMode) {
           if (affordable) {
             const goldNote = breakdown.goldNeeded > 0
-              ? `<div style="font-size:0.54rem; color:#fde047; margin-bottom:2px;">Pakai ${breakdown.goldNeeded} Emas</div>`
-              : '';
+              ? `<div style="font-size:0.54rem; color:#fde047; margin-bottom:2px;">Pakai ${breakdown.goldNeeded} Emas (Sisa ${breakdown.goldRemaining})</div>`
+              : `<div style="font-size:0.54rem; color:#86efac; margin-bottom:2px;">Koin Cukup ✓</div>`;
             hoverOverlayHTML = `
               <div class="card-actions-hover">
                 ${goldNote}
@@ -2215,7 +2161,6 @@
       row.innerHTML = deckHTML + cardsHTML;
     });
 
-    // ================= RENDER COLLAPSIBLE PLAYER MAT =================
     const totalMyTokens = Object.values(me.tokens).reduce((a, b) => a + b, 0);
 
     document.getElementById('dock-mini-name').textContent = `${me.avatar} ${me.name}`;
@@ -2352,9 +2297,7 @@
       return;
     }
 
-    if (isBookingMode) {
-      isBookingMode = false;
-    }
+    if (isBookingMode) isBookingMode = false;
 
     const bankStock = currentRoom.game.bank[color];
     if (bankStock <= 0) return;
@@ -2385,9 +2328,7 @@
     const active = currentRoom.players[currentRoom.game.turnIndex];
     if (active.sessionId !== sessionId) return;
 
-    if (isBookingMode) {
-      reserveCard('board', tier, cardId);
-    }
+    if (isBookingMode) reserveCard('board', tier, cardId);
   }
 
   function handleDeckClick(tier) {
@@ -2395,9 +2336,7 @@
     const active = currentRoom.players[currentRoom.game.turnIndex];
     if (active.sessionId !== sessionId) return;
 
-    if (isBookingMode) {
-      reserveCard('deck', tier, null);
-    }
+    if (isBookingMode) reserveCard('deck', tier, null);
   }
 
   function updateDraftBar() {
@@ -2458,7 +2397,7 @@
 
   function getPlayerWittyTitle(p, rankIdx, allPlayers) {
     if (p.surrendered) return '🏳️ Ksatria Bendera Putih';
-    if (rankIdx === 0) return '👑 Sultan Permata Sejati';
+    if (rankIdx === 0) return '👑 Grand Master SPREYDOR';
 
     const maxReserved = Math.max(...allPlayers.map(x => x.stats?.reservedTimes || 0));
     const maxTokensTaken = Math.max(...allPlayers.map(x => x.stats?.tokensTakenTotal || 0));
@@ -2469,12 +2408,8 @@
     if ((p.stats?.tokensTakenTotal || 0) === maxTokensTaken && maxTokensTaken > 0) {
       return '🏦 Tengkulak Koin Bank';
     }
-    if (p.nobles.length > 0) {
-      return '🎩 Kesayangan Bangsawan';
-    }
-    if (p.cards.length >= 6) {
-      return '⚡ Juragan Diskon';
-    }
+    if (p.nobles.length > 0) return '🎩 Kesayangan Bangsawan';
+    if (p.cards.length >= 6) return '⚡ Juragan Diskon';
     return '🎲 Pedagang Hoki-Hokian';
   }
 
@@ -2527,7 +2462,6 @@
       const total = Object.values(me.tokens).reduce((a, b) => a + b, 0);
       const excess = Math.max(0, total - 10);
 
-      // Clamp any stale selection so total never exceeds excess
       let running = 0;
       for (const c of ALL_GEMS) {
         const allowed = Math.min(discardSelection[c] || 0, me.tokens[c] || 0, Math.max(0, excess - running));
@@ -2600,7 +2534,7 @@
     const currentVal = discardSelection[color] || 0;
 
     if (delta > 0) {
-      if (currentSum >= excess) return; // Kunci ketat: tidak bisa melebihi excess
+      if (currentSum >= excess) return;
       if (currentVal >= (me.tokens[color] || 0)) return;
       discardSelection[color] = currentVal + 1;
     } else if (delta < 0) {
